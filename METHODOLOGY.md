@@ -98,10 +98,32 @@ His `cv_storm_fold` and `cv_sensor_fold` include 2025 events and are not ordered
 
 **2026 lock.** Our loader drops 2026 rows on read. `pipeline/build_dataset.py` computes 2026 targets in memory from the raw file but writes them as blank. `pipeline/evaluate.py --final` has no freeze check, so it must not be run before the freeze; `experiments/final_evaluation.py` does have one.
 
+## Proposed 2026 test (not yet agreed)
+
+Proposed on 26 December 2026, before any 2026 forecast was scored. Both authors support non-tidal sensors as the main claim; the exact test below still needs the coauthor's agreement. **This does not freeze the method or unlock 2026.**
+
+**Main claim.** The first five minutes of water readings carry information about flood persistence at non-tidal sensors, where the tidal flag is constant and cannot rank floods.
+
+| | Test |
+|---|---|
+| Model | `random_forest_water_tidal`, existing settings, trained on the 688 events of 2020-2024, seeds 0-4 |
+| Events | The 684 eligible 2026 floods at non-tidal sensors, 3-reading rule |
+| Primary measure | ROC-AUC within those floods |
+| Interval | 95% percentile, two-way storm x sensor bootstrap, 2,000 draws, seed 20261226 |
+| Supported if | The lower limit is above 0.5 |
+
+**Secondary, reported but not used to decide the main claim:**
+1. Brier score minus `tidal_only` at non-tidal sensors, same interval. A good ranking with poor probabilities would show here.
+2. AUC and Brier score minus `tidal_only` over all 1,526 eligible 2026 floods.
+
+**Rules.** 2026 is run once. The result is reported whether or not it supports the claim. No model, feature, threshold or event rule changes afterward. Anything else computed on 2026 is labeled exploratory.
+
+**Evidence so far is thin.** Within non-tidal floods the model's AUC is 0.577 on the training folds (64 floods) and 0.663 [0.519, 0.894] on 2025 (166 floods, 82 of them from one storm). The claim was chosen after seeing 2025, so 2025 cannot confirm it. The coauthor has also seen that about 40% of 2026 non-tidal floods persisted; that does not reveal how well the model ranks them.
+
 ## Decisions needed before freezing
 
 1. Confirm with FloodNet how and when the tidal flag is assigned.
 2. Final model: proposed Random Forest, water + tidal flag. `final_evaluation.py` scores it beside the flag, site history, both pilot models and the water-only version.
-3. Primary claim: overall gain over the flag, or skill at non-tidal sensors. Choose one before opening 2026.
+3. Primary claim: skill at non-tidal sensors, favored by both authors. Agree on the exact test above.
 4. Eligibility rule: 3 readings (pilot) or 1 reading (more coverage).
-5. Train on 2020-2024 or 2020-2025.
+5. Training years: 2020-2024 proposed, because that is the model both authors have checked.
