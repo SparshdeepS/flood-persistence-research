@@ -110,3 +110,16 @@ def test_models_are_deterministic_and_handle_missing(data, name):
     a = fit_predict(name, X.loc[tr, PRIMARY], meta.y[tr], Xe)
     b = fit_predict(name, X.loc[tr, PRIMARY], meta.y[tr], Xe)
     assert np.isfinite(a).all() and np.allclose(a, b)
+
+
+def test_external_split_file_is_used_and_duplicates_rejected(tmp_path):
+    cfg = load_config()
+    sp = pd.DataFrame({"event_no": [2000, 2001, 3000, 5], "split": ["train", "validation", "train", "test"],
+                       "storm_id": [7, 8, 9, 10]})
+    sp.to_csv(tmp_path / "s.csv", index=False)
+    cfg["data"]["splits_csv"] = str(tmp_path / "s.csv")
+    ev = load_events(cfg)
+    assert list(ev.event_no) == [2000, 2001, 3000] and list(ev.storm_id) == [7, 8, 9]
+    pd.concat([sp, sp]).to_csv(tmp_path / "s.csv", index=False)
+    with pytest.raises(ValueError):
+        load_events(cfg)
