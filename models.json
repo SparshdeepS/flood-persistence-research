@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "purpose": "Research pilot. Estimate P(duration_mins > 65) at minute 5 of an ongoing recorded event.",
+  "source": "https://data.cityofnewyork.us/d/aq7i-eu5q",
+  "source_sha256": "074bc3991b3188773dd2d627a5a951e113abec49468bf50bb82907044c4e0eec",
+  "training_rows": 687,
+  "fit": "L2 logistic regression. Training means and scales below. Intercept is unpenalized.",
+  "inputs": "Seconds in (0,300] after onset and corresponding depth in inches. At least 3 positive readings, last at 235 seconds or later. See predict.py.",
+  "transform": "u = ln(1 + depth in inches). Use last u, its square, least-squares slope of u per minute, population SD of u and last u minus previous u.",
+  "inference": "Apply sigmoid to intercept + sum(weight * (feature - mean) / scale).",
+  "models": {
+    "depth_only": {
+      "intercept": 1.3688217771119857,
+      "terms": [
+        {
+          "feature": "log_depth",
+          "mean": 0.8500859836551452,
+          "scale": 0.31708187482938655,
+          "weight": 0.5230564330125247
+        },
+        {
+          "feature": "log_depth_squared",
+          "mean": 0.8231870949522536,
+          "scale": 0.7312089572507172,
+          "weight": -0.6501778370674889
+        }
+      ]
+    },
+    "early_history": {
+      "intercept": 1.4637018870647813,
+      "terms": [
+        {
+          "feature": "log_depth",
+          "mean": 0.8500859836551452,
+          "scale": 0.31708187482938655,
+          "weight": 0.05092429670118344
+        },
+        {
+          "feature": "log_depth_squared",
+          "mean": 0.8231870949522536,
+          "scale": 0.7312089572507172,
+          "weight": -0.3359526082988249
+        },
+        {
+          "feature": "slope",
+          "mean": 0.10991125866275518,
+          "scale": 0.07918097333070581,
+          "weight": -0.010980286642687227
+        },
+        {
+          "feature": "variation",
+          "mean": 0.13453284024469814,
+          "scale": 0.09640461205529968,
+          "weight": -0.12085327484504033
+        },
+        {
+          "feature": "last_change",
+          "mean": 0.09528736559291168,
+          "scale": 0.0810220107069858,
+          "weight": 0.7024613117564021
+        }
+      ]
+    }
+  }
+}
