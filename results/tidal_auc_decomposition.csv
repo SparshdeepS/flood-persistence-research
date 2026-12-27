@@ -83,3 +83,15 @@ xgboost_water_flag_context,between types,0.544348,0.861326
 xgboost_water_flag_history,within tidal,0.353586,0.640192
 xgboost_water_flag_history,within non-tidal,0.102066,0.540947
 xgboost_water_flag_history,between types,0.544348,0.856753
+lightgbm_water,within tidal,0.353586,0.633379
+lightgbm_water,within non-tidal,0.102066,0.506574
+lightgbm_water,between types,0.544348,0.659494
+lightgbm_water_flag,within tidal,0.353586,0.593256
+lightgbm_water_flag,within non-tidal,0.102066,0.606289
+lightgbm_water_flag,between types,0.544348,0.849001
+catboost_water,within tidal,0.353586,0.618701
+catboost_water,within non-tidal,0.102066,0.498812
+catboost_water,between types,0.544348,0.633847
+catboost_water_flag,within tidal,0.353586,0.578144
+catboost_water_flag,within non-tidal,0.102066,0.674481
+catboost_water_flag,between types,0.544348,0.856158
