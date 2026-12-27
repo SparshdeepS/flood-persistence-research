@@ -5,7 +5,7 @@ set -e
 PY="${1:-$HOME/.venvs/flood-persistence}/bin/python"
 cd "$(dirname "$0")/.."
 export OMP_NUM_THREADS=1
-for s in optimize_models train_models observation_windows feature_ablation spatial_generalization \
+for s in optimize_models final_tuning train_models observation_windows feature_ablation spatial_generalization \
          baseline_sensitivity robustness explainability tidal_analysis eligibility_sensitivity \
          missing_data export_folds export_predictions make_figures; do
   echo "== $s"; "$PY" "experiments/$s.py"

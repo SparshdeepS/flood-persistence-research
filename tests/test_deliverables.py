@@ -1,4 +1,5 @@
 """Checks the files handed to the coauthor against the agreed requirements."""
+import json
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from src.data_loader import load_config, pilot_dataset  # noqa: E402
 TABLE = pd.read_csv(ROOT / "data/processed/events_model.csv", usecols=["event_no", "split", "storm_group", "sensor_id", "tidal_sensor"])
 
 
-@pytest.mark.parametrize("name", ["predictions_2025_main.csv", "predictions_2025_all_models.csv", "predictions_2025_ablation.csv"])
+@pytest.mark.parametrize("name", ["predictions_2025_main.csv", "predictions_2025_all_models.csv", "predictions_2025_ablation.csv", "predictions_2025_retuned.csv"])
 def test_every_eligible_2025_event_once_with_probabilities(name):
     p = pd.read_csv(R / name)
     assert p.event_no.is_unique and len(p) == 517
@@ -63,3 +64,16 @@ def test_fold_file_matches_the_folds_used_in_code():
         meta, _ = pilot_dataset(cfg, protocol=protocol)
         m = meta[meta.split == "train"].reset_index(drop=True)
         assert np.array_equal(export_folds.fold_of(m, cfg["tuning"]["folds"]), f[k].loc[m.event_no])
+
+
+def test_final_tuning_followed_the_written_rule():
+    t = pd.read_csv(R / "final_tuning_cv.csv")
+    chosen = json.loads((ROOT / "configs/tuned_params_final.json").read_text())["selected"]
+    assert t.candidate.sum() == 6 and chosen == t[t.candidate].sort_values("cv_log_loss").model.iloc[0]
+    trials = pd.read_csv(R / "tuning_trials_final.csv").groupby("model").size()
+    assert len(trials) == 10 and (trials == 40).all()
+
+
+def test_retuned_columns_do_not_clash_with_main_file():
+    a, b = (set(pd.read_csv(R / f"predictions_2025_{k}.csv", nrows=1)) for k in ("main", "retuned"))
+    assert a & b == {"event_no"} and len(b) == 11

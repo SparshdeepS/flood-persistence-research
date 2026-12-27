@@ -55,10 +55,9 @@ def main():
 
     p25 = Parallel(n_jobs=6)(delayed(c.fit_predict)(r["model"], train[r["inputs"]], y, inputs[r["inputs"]].iloc[va], r["params"], seeds)
                              for r in found.values())
-    f25 = meta.tidal_sensor.to_numpy()[va]
-    e = c.pd.DataFrame({"event_no": meta.event_no.to_numpy()[va], "tidal_only": np.where(f25 == 1, y[flag == 1].mean(), y[flag == 0].mean())})
+    e = c.pd.DataFrame({"event_no": meta.event_no.to_numpy()[va]})
     for n, p in sorted(zip(found, p25)):
-        e[n] = p
+        e[f"{n}_retuned"] = p                           # distinct from the names in predictions_2025_main.csv
     c.save(e, "predictions_2025_retuned.csv")
 
 
