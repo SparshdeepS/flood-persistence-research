@@ -3,7 +3,7 @@ import common as c
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
-from src.evaluation import within_group_auc
+from src.evaluation import add_references, within_group_auc
 
 MODELS = ["depth_only", "pilot_early", "logistic", "random_forest", "xgboost"]
 
@@ -23,11 +23,10 @@ def main():
     sdraws = c.cluster_draws(V.sensor_id, cfg["bootstrap_reps"], cfg["seed"])
     pred = dict(zip(MODELS, Parallel(n_jobs=3)(delayed(predict)(m, X, P, y, tr, va, tuned.get(m), seeds) for m in MODELS)))
 
-    # Site-history baseline: smoothed training rate of each sensor, no water data at all.
-    g = meta.iloc[tr].groupby("sensor_id").y.agg(["sum", "size"])
-    prior, k = y[tr].mean(), 5
-    rate = ((g["sum"] + k * prior) / (g["size"] + k))
-    pred["site_history"] = V.sensor_id.map(rate).fillna(prior).to_numpy()
+    # Coauthor's reference forecasts, which use no water readings.
+    t = meta.rename(columns={"y": "target"})
+    refs = add_references(t.iloc[tr], t.iloc[va])
+    pred["tidal_flag"], pred["site_history"] = refs.ref_tidal_flag.to_numpy(), refs.ref_sensor_history.to_numpy()
 
     rows = []
     for m, p in pred.items():

@@ -30,7 +30,7 @@ def job(model, label, cols, X, y, tr, va, folds, params, seeds, draws, base):
     row["roc_auc_lo"], row["roc_auc_hi"] = c.boot(lambda i: c.auc(yv[i], p[i]), draws)
     row["auc_minus_depth_lr"] = c.auc(yv, p) - c.auc(yv, base)
     row["diff_lo"], row["diff_hi"] = c.boot(lambda i: c.auc(yv[i], p[i]) - c.auc(yv[i], base[i]), draws)
-    return row
+    return row, (f"{model}__{label}", p)
 
 
 def main():
@@ -41,9 +41,10 @@ def main():
     folds = c.chronological_folds(meta.iloc[tr].reset_index(drop=True), cfg["tuning"]["folds"])
     draws = c.cluster_draws(meta.storm_id.iloc[va], cfg["bootstrap_reps"], cfg["seed"])
     base = c.predict_named("depth_only", X.iloc[tr], y[tr], X.iloc[va])
-    rows = Parallel(n_jobs=4)(delayed(job)(m, k, v, X, y, tr, va, folds, tuned[m], cfg["model_seeds"], draws, base)
+    out = Parallel(n_jobs=4)(delayed(job)(m, k, v, X, y, tr, va, folds, tuned[m], cfg["model_seeds"], draws, base)
                               for m in ("logistic", "random_forest", "xgboost") for k, v in SETS.items())
-    c.save(pd.DataFrame(rows), "feature_ablation.csv")
+    c.save(pd.DataFrame([r for r, _ in out]), "feature_ablation.csv")
+    c.save(pd.DataFrame({"event_no": meta.event_no.iloc[va].to_numpy(), **dict(p for _, p in out)}), "predictions_2025_ablation.csv")
 
 
 if __name__ == "__main__":

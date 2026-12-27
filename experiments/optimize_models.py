@@ -1,7 +1,8 @@
 """Tune each model with Optuna. Uses training rows (2020-2024) only.
 
 Objective: pooled log loss over forward-chaining, storm-disjoint folds.
-Every model gets the same number of trials.
+Every model gets the same number of trials. Uses the pilot split (687 events) so
+that adopting the final split did not trigger another round of tuning.
 """
 import json
 import platform
@@ -37,7 +38,7 @@ def tune(name, X, y, folds, trials, seed):
 
 def main():
     cfg = c.load_config()
-    meta, X = c.pilot_dataset(cfg)
+    meta, X = c.pilot_dataset(cfg, protocol="pilot")
     tr = meta.split == "train"
     meta, X = meta[tr].reset_index(drop=True), X.loc[tr, c.PRIMARY].reset_index(drop=True)
     y, folds = meta.y.to_numpy(), c.chronological_folds(meta, cfg["tuning"]["folds"])

@@ -50,6 +50,8 @@ def main():
                              tuned.get(m)))
     out = Parallel(n_jobs=4)(delayed(job)(*j) for j in jobs)
     c.save(pd.DataFrame([r for r, _ in out]), "observation_window_results.csv")
+    c.save(pd.concat([pd.DataFrame(dict(event_no=ids, y=y, window_min=W, cohort=co, target=t, model=m, prediction=p))
+                      for _, (W, co, t, m, ids, y, p, _) in out]), "predictions_2025_windows.csv")
     # Paired change from the 5-minute window on the matched cohort, common endpoint
     P = {(W, m): v for _, (W, co, t, m, *v) in out if co == "matched" and t == "fixed65"}
     rows = []

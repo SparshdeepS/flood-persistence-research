@@ -6,7 +6,7 @@ from sklearn.metrics import precision_recall_curve, roc_curve
 from src.visualization import GRID, MUTED, STYLE, plt, save
 
 R = lambda n: pd.read_csv(c.RESULTS / f"{n}.csv")  # noqa: E731
-L = {**c.LABELS, "site_history": "Site history only"}
+L = {**c.LABELS, "site_history": "Site history only", "tidal_flag": "Tidal flag only"}
 MAIN = ["depth_only", "logistic", "random_forest", "xgboost"]
 COL = {"depth_only": "depth_only_fixed", **{m: f"{m}_tuned" for m in MAIN[1:]}}
 
@@ -138,13 +138,13 @@ def windows():
 
 def spatial():
     t = R("spatial_generalization").query("subset in ['seen', 'unseen']")
-    ms = MAIN + ["site_history"]
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.3), sharey=True)
+    ms = MAIN + ["tidal_flag", "site_history"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.5), sharey=True)
     for ax, s, title in zip(axes, ("seen", "unseen"), ("Sensors in training", "Unseen sensors")):
         for i, m in enumerate(ms[::-1]):
             r = t[(t.subset == s) & (t.model == m)].iloc[0]
             if m == "site_history" and s == "unseen":
-                ax.annotate("no history available", (0.51, i), va="center", fontsize=7, color=MUTED)
+                ax.annotate("no history: equals tidal flag", (0.51, i), va="center", fontsize=7, color=MUTED)
                 continue
             interval(ax, r.roc_auc, i, r.lo, r.hi, STYLE[m])
         ax.axvline(0.5, color=MUTED, lw=0.7, ls=":")
@@ -212,8 +212,64 @@ def robustness():
     save(fig, "robustness")
 
 
+def tidal():
+    t = R("tidal_analysis")
+    rows = [("ref_tidal_flag", "Tidal flag only", MUTED, "s"), ("ref_sensor_history", "Site history", MUTED, "s"),
+            ("depth_only", "Depth-only LR", STYLE["logistic"][0], "o"), ("pilot_early", "Pilot early-history LR", STYLE["logistic"][0], "o"),
+            ("random_forest_water", "RF, water only", STYLE["logistic"][0], "o"),
+            ("random_forest_water_flag", "RF, water + tidal flag", STYLE["random_forest"][0], "^"),
+            ("random_forest_water_flag_context", "RF, water + flag + tide, rain", STYLE["random_forest"][0], "^")][::-1]
+    fig, axes = plt.subplots(2, 3, figsize=(7.1, 4.4), sharey=True, sharex="row")
+    for k, (s, title) in enumerate((("all", "All sensors"), ("tidal", "Tidal sensors"), ("non-tidal", "Non-tidal sensors"))):
+        for a, metric in enumerate(("roc_auc", "brier")):
+            ax = axes[a, k]
+            for i, (m, _, color, mk) in enumerate(rows):
+                r = t[(t.model == m) & (t.stratum == s)].iloc[0]
+                interval(ax, r[metric], i, r[metric + "_twoway_lo"], r[metric + "_twoway_hi"], (color, "", mk))
+            ax.grid(axis="y", visible=False)
+            ax.set_xlabel("ROC-AUC (higher is better)" if a == 0 else "Brier score (lower is better)")
+            if a == 0:
+                ax.axvline(0.5, color=MUTED, lw=0.7, ls=":")
+                ax.set_title(f"{title}\nn = {int(r.n)}, {r.rate:.0%} last > 65 min")
+    for a in (0, 1):
+        axes[a, 0].set_yticks(range(len(rows)), [r[1] for r in rows])
+    fig.tight_layout()
+    save(fig, "tidal_stratification")
+
+
+def coverage():
+    p, s = R("missing_data_patterns"), R("missing_data_by_sensor")
+    fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.5))
+    d = p[(p.grouping == "year") & (p.value.astype(str) != "2020")]
+    axes[0].bar(d.value.astype(str), d.coverage * 100, width=0.6, color=STYLE["logistic"][0])
+    for i, r in enumerate(d.itertuples()):
+        axes[0].text(i, r.coverage * 100 + 2, f"{r.coverage:.0%}", ha="center", fontsize=7)
+    axes[0].set(ylim=(0, 100), ylabel="Active floods meeting the pilot rule (%)", xlabel="Year")
+    d = p[p.grouping == "split x type"].set_index("value")
+    names = ["train tidal", "validation tidal", "train non-tidal", "validation non-tidal"]
+    for i, n in enumerate(names):
+        a, b = d.rate_included[n] * 100, d.rate_excluded[n] * 100
+        axes[1].plot([a, b], [i, i], color=GRID, lw=2, zorder=1)
+        axes[1].plot(a, i, "o", color=STYLE["logistic"][0], ms=6, label="Included" if i == 0 else None)
+        axes[1].plot(b, i, "^", color=STYLE["random_forest"][0], ms=6, label="Excluded" if i == 0 else None)
+    axes[1].set_yticks(range(4), ["Tidal, training", "Tidal, 2025", "Non-tidal, training", "Non-tidal, 2025"])
+    axes[1].set(xlim=(0, 100), xlabel="Floods lasting > 65 min (%)", ylim=(-0.5, 4.3))
+    axes[1].legend(loc="upper left", ncol=2, handletextpad=0.1)
+    for v, lab, st in ((1, "Tidal", STYLE["logistic"]), (0, "Non-tidal", STYLE["random_forest"])):
+        q = s[(s.tidal_sensor == v)]
+        axes[2].plot(q.events, q.coverage * 100, st[2], color=st[0], mec="white", mew=0.4, ms=4.5, alpha=0.85, label=lab, ls="")
+    top = s.sort_values("events").iloc[-1]
+    axes[2].annotate("Beach 84 St", (top.events, top.coverage * 100), xytext=(-4, 7), textcoords="offset points", ha="right", fontsize=7)
+    axes[2].set(xscale="log", ylim=(-4, 104), xlabel="Floods per sensor, 2020-2025", ylabel="Coverage at sensor (%)")
+    axes[2].legend(loc="center right", bbox_to_anchor=(1.0, 0.36), handletextpad=0.1)
+    for ax in axes[:2]:
+        ax.grid(axis="x" if ax is axes[0] else "y", visible=False)
+    fig.tight_layout()
+    save(fig, "data_coverage")
+
+
 if __name__ == "__main__":
     for f in (model_comparison, lambda: curves("roc"), lambda: curves("pr"), calibration, importance, windows, spatial,
-              baseline, ablation, robustness):
+              baseline, ablation, robustness, tidal, coverage):
         f()
     print("figures written")
