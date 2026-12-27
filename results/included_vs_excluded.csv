@@ -1,0 +1,15 @@
+split,variable,n_included,n_excluded,mean_included,mean_excluded,median_included,median_excluded,standardized_difference
+train,y,688,538,0.796512,0.89777,1,1,0.283987
+train,duration_mins,688,538,189.064,202.582,143.02,162.03,0.0586939
+train,max_depth_inches,688,538,5.84512,6.58437,4.78,4.705,0.137042
+train,tidal_sensor,688,538,0.867733,0.923792,1,1,0.184087
+train,summer,688,538,0.4375,0.444238,0,0,0.0135601
+train,interval_s,688,538,63.5131,192.868,63,127,0.938834
+train,n_readings,688,538,3.89244,0.888476,4,0,-3.12168
+validation,y,517,164,0.636364,0.695122,1,1,0.124556
+validation,duration_mins,517,164,132.388,149.326,95,119.965,0.0869252
+validation,max_depth_inches,517,164,4.66182,4.9289,3.43,3.64,0.0672265
+validation,tidal_sensor,517,164,0.678917,0.695122,1,1,0.0348825
+validation,summer,517,164,0.454545,0.29878,0,0,-0.325072
+validation,interval_s,517,164,61.2679,97.1037,60,63,0.46742
+validation,n_readings,517,164,4.45648,1.72561,5,2,-2.39419
