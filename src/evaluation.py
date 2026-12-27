@@ -1,21 +1,29 @@
-"""Metrics and cluster-bootstrap uncertainty."""
+"""Metrics and cluster-bootstrap uncertainty.
+
+AUC, Brier score, calibration, reference forecasts and the storm bootstrap come
+from the coauthor's pipeline/evaluate.py so there is one definition of each.
+"""
+import sys
+from pathlib import Path
+
 import numpy as np
-from scipy.stats import rankdata
 from sklearn.metrics import (accuracy_score, average_precision_score, balanced_accuracy_score, confusion_matrix,
                              f1_score, log_loss, precision_score, recall_score)
 
 
+sys.path[:0] = [p for p in (str(Path(__file__).resolve().parents[1] / "pipeline"),
+                            str(Path(__file__).resolve().parents[1])) if p not in sys.path]
+import evaluate as shared  # noqa: E402
+
+add_references, calibration = shared.add_references, shared.calibration
+
+
 def auc(y, p):
-    y = np.asarray(y)
-    n1 = int(y.sum())
-    n0 = len(y) - n1
-    if n1 == 0 or n0 == 0:
-        return np.nan
-    return (rankdata(p)[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
+    return shared.auc(np.asarray(y), np.asarray(p))
 
 
 def brier(y, p):
-    return float(np.mean((np.asarray(p) - np.asarray(y)) ** 2))
+    return shared.brier(np.asarray(y), np.asarray(p))
 
 
 FAST = {"roc_auc": auc, "pr_auc": average_precision_score, "brier": brier}
@@ -36,10 +44,24 @@ def all_metrics(y, p, threshold=0.5):
 
 def cluster_draws(groups, reps, seed):
     """Row indices for bootstrap samples that resample whole clusters (storms or sensors)."""
-    _, inv = np.unique(np.asarray(groups), return_inverse=True)
-    members = [np.flatnonzero(inv == k) for k in range(inv.max() + 1)]
-    rng = np.random.default_rng(seed)
-    return [np.concatenate([members[k] for k in rng.integers(len(members), size=len(members))]) for _ in range(reps)]
+    return list(shared.cluster_draws(np.asarray(groups), reps, seed))
+
+
+def twoway_draws(storms, sensors, reps, seed):
+    """Resample storms and sensors independently; an event's count is the product of the two.
+
+    Allows for repeated sensors and shared storms at the same time (pigeonhole
+    bootstrap). It is conservative, so intervals are wider than for storms alone.
+    """
+    _, a = np.unique(np.asarray(storms), return_inverse=True)
+    _, b = np.unique(np.asarray(sensors), return_inverse=True)
+    rng, rows = np.random.default_rng(seed), np.arange(len(a))
+    out = []
+    for _ in range(reps):
+        wa = np.bincount(rng.integers(a.max() + 1, size=a.max() + 1), minlength=a.max() + 1)
+        wb = np.bincount(rng.integers(b.max() + 1, size=b.max() + 1), minlength=b.max() + 1)
+        out.append(np.repeat(rows, wa[a] * wb[b]))
+    return out
 
 
 def ci(values):

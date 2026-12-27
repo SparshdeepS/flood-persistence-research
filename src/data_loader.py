@@ -26,27 +26,36 @@ def assign_storms(start, gap_hours):
     return ids.reindex(start.index).astype(int)
 
 
-def load_events(cfg, unlock_test=False):
+CONTEXT = ["ctx_tide_ft", "ctx_tide_change_1h_ft", "ctx_rain_prev3h_in"]
+
+
+def load_events(cfg, unlock_test=False, protocol=None):
+    """All events with splits and storms. protocol: 'final' (coauthor's splits) or 'pilot'."""
     d = cfg["data"]
-    df = pd.read_csv(ROOT / (d.get("clean_events_csv") or d["events_csv"]))
-    if "event_no" not in df:
-        df.insert(0, "event_no", np.arange(1, len(df) + 1))
+    df = pd.read_csv(ROOT / d["events_csv"])
+    df.insert(0, "event_no", np.arange(1, len(df) + 1))
     df["start"] = pd.to_datetime(df["flood_start_time"])
-    df["split"] = None
-    if d.get("splits_csv"):
-        sp = pd.read_csv(ROOT / d["splits_csv"])
-        if sp.event_no.duplicated().any():
-            raise ValueError("An event appears more than once in splits_csv.")
-        df = df.drop(columns="split").merge(sp, on="event_no", how="inner", validate="1:1")
-    else:
-        for name, (lo, hi) in cfg["split"].items():
+    audit = pd.read_csv(ROOT / d["audit_csv"])
+    if audit.event_no.duplicated().any():
+        raise ValueError("An event appears more than once in audit_csv.")
+    # event_cause uses tide and rain after minute five: kept for stratified analysis, never a feature.
+    audit = audit[["event_no", "sensor_id", "split", "storm_group", "tidal_sensor", "event_cause", "borough"]].rename(
+        columns={"storm_group": "storm_id", "event_cause": "posthoc_cause", "sensor_id": "audit_sensor"})
+    df = df.merge(audit, on="event_no", how="inner", validate="1:1")
+    if (df.audit_sensor != df.sensor_id).any():
+        raise ValueError("event_no refers to different events in the two files.")
+    df["split"] = df.split.replace({"val": "validation"})
+    pilot = (protocol or cfg["protocol"]) == "pilot"
+    if pilot:
+        df["split"] = None
+        for name, (lo, hi) in cfg["pilot_split"].items():
             df.loc[(df.start >= lo) & (df.start < hi), "split"] = name
     if not unlock_test:
         # Drop both the test split and anything dated in the locked period.
-        df = df[(df.split != "test") & (df.start < cfg["split"]["test"][0])]
+        df = df[(df.split != "test") & (df.start < cfg["test_start"])]
     df = df[df.split.notna()].reset_index(drop=True)
-    if "storm_id" not in df:
-        df["storm_id"] = assign_storms(df.start, cfg["storm_gap_hours"])
+    if pilot:
+        df["storm_id"] = assign_storms(df.start, cfg["pilot_storm_gap_hours"])
     df["t"] = df.flood_profile_time_secs.map(lambda s: np.array(json.loads(s), float))
     df["d"] = df.flood_profile_depth_inches.map(lambda s: np.array(json.loads(s), float))
     return df
@@ -77,7 +86,8 @@ def build_dataset(events, end_s=300, min_readings=3, min_last_s=235, target_min=
         if not eligible(t, d, min_readings, min_last_s):
             continue
         rows.append(dict(event_no=e.event_no, sensor_id=e.sensor_id, start=e.start, split=e.split,
-                         storm_id=e.storm_id, y=int(e.duration_mins > target_min), t=t, d=d))
+                         storm_id=e.storm_id, tidal_sensor=e.tidal_sensor, posthoc_cause=e.posthoc_cause,
+                         duration_mins=e.duration_mins, y=int(e.duration_mins > target_min), t=t, d=d))
         feats.append(compute_features(t, d))
     meta = pd.DataFrame(rows)
     seen = set(meta.loc[meta.split == "train", "sensor_id"])
@@ -85,7 +95,14 @@ def build_dataset(events, end_s=300, min_readings=3, min_last_s=235, target_min=
     return meta, pd.DataFrame(feats)
 
 
-def pilot_dataset(cfg, events=None):
-    events = load_events(cfg) if events is None else events
+def pilot_dataset(cfg, events=None, protocol=None):
+    """Pilot eligibility rule and features, on either split protocol."""
+    events = load_events(cfg, protocol=protocol) if events is None else events
     w = cfg["window"]
     return build_dataset(events, w["minutes"] * 60, w["min_readings"], w["min_last_seconds"], cfg["target_minutes"])
+
+
+def add_context(cfg, meta):
+    """Tide and rain known at onset, from the coauthor's table. Eligible events only."""
+    m = pd.read_csv(ROOT / cfg["data"]["model_csv"], usecols=["event_no"] + CONTEXT).set_index("event_no")
+    return m.reindex(meta.event_no).set_index(meta.index)

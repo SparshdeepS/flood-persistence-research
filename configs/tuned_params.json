@@ -17,7 +17,7 @@
     "cv_log_loss": 0.47905448590400684,
     "trials": 40,
     "sampler_seed": 20261226,
-    "seconds": 24.8
+    "seconds": 25.3
   },
   "xgboost": {
     "params": {
@@ -32,7 +32,7 @@
     "cv_log_loss": 0.47615447740585376,
     "trials": 40,
     "sampler_seed": 20261226,
-    "seconds": 1.1
+    "seconds": 1.2
   },
   "lightgbm": {
     "params": {
@@ -48,7 +48,7 @@
     "cv_log_loss": 0.48142723212192634,
     "trials": 40,
     "sampler_seed": 20261226,
-    "seconds": 1.2
+    "seconds": 1.4
   },
   "catboost": {
     "params": {
@@ -60,6 +60,6 @@
     "cv_log_loss": 0.48482835762231813,
     "trials": 40,
     "sampler_seed": 20261226,
-    "seconds": 9.7
+    "seconds": 9.9
   }
 }

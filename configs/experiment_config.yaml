@@ -2,21 +2,22 @@
 data:
   events_csv: floodnet_events.csv
   pilot_csv: pilot_events.csv
-  # Optional coauthor files. When set they replace the date-based split.
-  # splits_csv columns: event_no, split (train|validation|test), optional storm_id
-  # clean_events_csv: same schema as events_csv, plus an event_no column
-  splits_csv: null
-  clean_events_csv: null
-split:              # UTC start dates, end exclusive. Same as the pilot.
+  audit_csv: data/processed/events_audit.csv    # coauthor: split, storm group, tidal flag for every event
+  model_csv: data/processed/events_model.csv    # coauthor: context columns and folds for eligible events
+# "final" uses the coauthor's splits and storm groups. "pilot" keeps the original
+# date rule (train to 28 Dec 2024) and 12 h storm gaps; tuning used it and stays on it.
+protocol: final
+test_start: "2026-01-01"
+pilot_split:        # UTC start dates, end exclusive
   train: ["2000-01-01", "2024-12-29"]
   validation: ["2025-01-01", "2025-12-29"]
   test: ["2026-01-01", "2027-01-01"]
+pilot_storm_gap_hours: 12
 window:             # Pilot eligibility rule
   minutes: 5
   min_readings: 3
   min_last_seconds: 235
 target_minutes: 65
-storm_gap_hours: 12   # New storm when no event starts anywhere in the network for this long
 seed: 20261226
 model_seeds: [0, 1, 2, 3, 4]   # Tree predictions are averaged over these
 bootstrap_reps: 2000

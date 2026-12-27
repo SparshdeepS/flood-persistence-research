@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
 from src.data_loader import build_dataset, load_config, load_events, pilot_dataset  # noqa: E402
-from src.evaluation import auc, cluster_draws, within_group_auc  # noqa: E402
+from src.evaluation import auc, cluster_draws, twoway_draws, within_group_auc  # noqa: E402
 from src.feature_engineering import (ALL_WITH_SAMPLING, DEFINITIONS, PRIMARY, compute_features,  # noqa: E402
                                      pilot_features)
 from src.models import TUNABLE, fit_predict  # noqa: E402
@@ -20,7 +20,7 @@ from src.preprocessing import chronological_folds  # noqa: E402
 @pytest.fixture(scope="module")
 def data():
     cfg = load_config()
-    ev = load_events(cfg)
+    ev = load_events(cfg, protocol="pilot")
     return cfg, ev, *pilot_dataset(cfg, ev)
 
 
@@ -112,14 +112,29 @@ def test_models_are_deterministic_and_handle_missing(data, name):
     assert np.isfinite(a).all() and np.allclose(a, b)
 
 
-def test_external_split_file_is_used_and_duplicates_rejected(tmp_path):
+def test_final_split_matches_coauthor_table():
     cfg = load_config()
-    sp = pd.DataFrame({"event_no": [2000, 2001, 3000, 5], "split": ["train", "validation", "train", "test"],
-                       "storm_id": [7, 8, 9, 10]})
-    sp.to_csv(tmp_path / "s.csv", index=False)
-    cfg["data"]["splits_csv"] = str(tmp_path / "s.csv")
-    ev = load_events(cfg)
-    assert list(ev.event_no) == [2000, 2001, 3000] and list(ev.storm_id) == [7, 8, 9]
-    pd.concat([sp, sp]).to_csv(tmp_path / "s.csv", index=False)
-    with pytest.raises(ValueError):
-        load_events(cfg)
+    meta, X = pilot_dataset(cfg, protocol="final")
+    t = pd.read_csv(ROOT / cfg["data"]["model_csv"])
+    t = t[t.split != "test"].set_index("event_no").loc[meta.event_no]
+    assert len(meta) == (pd.read_csv(ROOT / cfg["data"]["model_csv"], usecols=["split"]).split != "test").sum() == 1205
+    assert (t.target.to_numpy() == meta.y).all() and (t.storm_group.to_numpy() == meta.storm_id).all()
+    assert (t.sensor_seen_in_train.to_numpy() == meta.sensor_in_train).all()
+    assert (t.n_readings.to_numpy() == X.n_readings).all() and (t.tidal_sensor.to_numpy() == meta.tidal_sensor).all()
+    r = pd.read_csv(ROOT / "data/processed/first5_readings.csv").groupby("event_no")
+    assert np.allclose(r.depth_inches.last().loc[meta.event_no], X.depth_last)
+    assert meta.start.max() < pd.Timestamp("2026-01-01")
+
+
+def test_final_folds_are_storm_disjoint():
+    meta, _ = pilot_dataset(load_config(), protocol="final")
+    tr = meta[meta.split == "train"].reset_index(drop=True)
+    for a, b in chronological_folds(tr, 4):
+        assert not set(tr.storm_id[a]) & set(tr.storm_id[b])
+
+
+def test_twoway_bootstrap_counts_are_products():
+    st, se = np.repeat(np.arange(6), 4), np.tile(np.arange(4), 6)
+    for i in twoway_draws(st, se, 20, 0):
+        w = np.bincount(i, minlength=24).reshape(6, 4)
+        assert np.linalg.matrix_rank(w) <= 1
