@@ -51,7 +51,17 @@ def main():
         r = {k: c.all_metrics(yt[s], p[s]) for k, s in strata.items()}
         r["intervals"] = {f"{k}_{g}_{n}": c.boot(lambda i: h(yt[i[s[i]]], p[i[s[i]]]), dr) for k, s in strata.items()
                           for n, dr in draws.items() for g, h in (("roc_auc", c.auc), ("brier", c.brier))}
+        q = preds["ref_tidal_flag"]                     # paired difference from the flag, same draws
+        r["minus_flag"] = {f"{k}_{g}": dict(difference=h(yt[s], p[s]) - h(yt[s], q[s]),
+                                            **{n: c.boot(lambda i: h(yt[i[s[i]]], p[i[s[i]]]) - h(yt[i[s[i]]], q[i[s[i]]]), dr) for n, dr in draws.items()})
+                           for k, s in strata.items() for g, h in (("roc_auc", c.auc), ("brier", c.brier))}
         report["models"][m] = r
+    main_model = report["models"][f"{model}_water_flag"]    # the proposed tests in METHODOLOGY.md
+    lo, hi = main_model["intervals"]["non-tidal_roc_auc_twoway"]
+    report["primary"] = dict(model=f"{model}_water_flag", stratum="non-tidal", n=int((~tidal).sum()),
+                             roc_auc=main_model["non-tidal"]["roc_auc"], twoway=[lo, hi], supported=bool(lo > 0.5))
+    report["secondary"] = {k: main_model["minus_flag"][k] for k in ("non-tidal_brier", "all_roc_auc", "all_brier")}
+    print(json.dumps({k: report[k] for k in ("primary", "secondary")}, indent=1, default=lambda v: np.asarray(v).tolist()))
     text = json.dumps(report, indent=2, default=float)
     print({m: round(float(r["all"]["roc_auc"]), 4) for m, r in report["models"].items()})
     if not a.dry_run:
