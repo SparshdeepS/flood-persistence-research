@@ -1,0 +1,104 @@
+\section{Methods}
+\subsection{Data}
+We used the public FloodNet event dataset \cite{floodnetevents}, downloaded on December 26, 2026. It contains 3,829 floods
+at 325 sensors that began between November 2020 and November 2026. FloodNet defines an event as a series of depths above
+10~mm, and a team member reviews each published event. Every record includes a depth profile with elapsed times. We joined
+sensor locations and the city's indicator of tidal influence \cite{floodnetsensors}, matching all 325 sensors. Hourly water
+levels came from the National Oceanic and Atmospheric Administration gauge at the Battery \cite{noaa}, relative to mean higher
+high water (MHHW). Hourly rainfall at Central Park, LaGuardia, and John F.\ Kennedy airports came from the Iowa
+Environmental Mesonet \cite{iem}.
+
+\subsection{Quality control}
+We flagged anomalies but did not delete or repair any event. Flags cover an impossible onset time (1 event), repeated
+timestamps (1), a reported peak that differs from the profile by more than 0.02~in (54), a nonzero first reading (119), a
+start before the listed installation date (2), a duration over 72~h (1), and overlap with the previous event at the same sensor
+(13). We also flagged 72 events that began within 10~min of the previous event's end, or before it ended, because these may
+continue one flood. Of these, 68 occurred in 2026, which suggests that event segmentation changed. As a sensitivity analysis,
+we joined such events and recomputed the outcome.
+
+\subsection{Prediction task}
+At five minutes after onset, we predict whether a flood will last beyond minute 65. For event $i$ with recorded duration $D_i$
+in minutes,
+\begin{equation}
+y_i = \mathbf{1}[D_i > 65].
+\end{equation}
+Eligible events lasted longer than 5~min and had at least three readings, all positive, in the interval $(0, 300]$~s, with
+the last at 235~s or later. Of 3,829 events, 2,731 qualified. No reading after 300~s is available to a model.
+
+This rule favors sensors with reliable transmission. It removed 44\% of events in the training period, 24\% in the validation
+period, and 21\% in the test period. In the training period, the median reading interval was 127~s for removed events and 63~s
+for eligible ones. Among events before 2026 that lasted longer than 5~min, 85\% of removed events persisted, compared with
+73\% of eligible events. Our results therefore apply to floods at sensors that report often enough, not to all floods.
+
+\subsection{Tidal and rain-driven floods}
+We treat tidal influence in two ways. The city's indicator is fixed for each sensor, is known before any flood, and may be used
+as a predictor. Separately, we labeled the likely cause of each event for descriptive analysis only. At tidally influenced
+sensors, an event had high tide if the Battery level reached MHHW between 1~h before and 3~h after the onset hour. An event was
+wet if rainfall at the wettest of the three stations totaled at least 0.05~in from 3~h before to 1~h after the onset hour. We
+labeled events as tidal (high tide only), compound (both), rain (wet only), or undetermined. These labels use information from
+after minute five, so they are never predictors. One tide gauge and three weather stations cannot resolve local conditions, and
+we had no ground truth against which to validate the labels.
+
+\subsection{Data splits}
+We split events by year (Table~\ref{tab:splits}). Events through 2024 form the training set, 2025 the validation set, and
+January through November 2026 the test set. We used 2025 for validation because pilot results had already been reported on it.
+We grouped events into storms by starting a new group whenever at least 6~h passed with no recorded flood anywhere in the city.
+No storm crosses a split. For tuning, we provide five folds that keep storms whole and five that keep sensors whole.
+
+The 2026 set is reserved for a single evaluation of the final models. Overall 2026 persistence rates were seen during data
+auditing, before the set was reserved, but no forecast was scored on it. \todo{confirm this still holds at submission}
+
+\begin{table}[t]
+\caption{Eligible events in each split}
+\label{tab:splits}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+ & Train & Validation & Test \\
+ & to 2024 & 2025 & 2026 \\
+\midrule
+Events & 688 & 517 & 1,526 \\
+Storm groups & 240 & 141 & 174 \\
+Sensors & 62 & 127 & 265 \\
+At tidal sensors & 597 & 351 & 842 \\
+At sensors not in training & 0 & 157 & 936 \\
+Lasting over 65 min & 79.7\% & 63.6\% & \todo{final} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{map_sensors.pdf}
+\caption{Sensors that recorded floods from 2020 through 2025. Marker area increases with the number of events, up to 100.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Predictors and models}
+\todo{coauthor: final features, model families, tuning procedure, and which folds were used}
+
+\subsection{Reference forecasts}
+A useful model should improve on what is known before any water is measured. We compare against three forecasts estimated from
+training outcomes alone: the overall persistence rate; the rate for tidal or non-tidal sensors; and a sensor-history rate. For
+sensor $s$ with $k_s$ persistent floods among $n_s$ training events, the last is
+\begin{equation}
+\hat{p}_s = \frac{k_s + 5\,\pi_{g(s)}}{n_s + 5},
+\end{equation}
+where $\pi_{g(s)}$ is the training rate for that sensor's tidal group. Sensors with no training events receive the group rate.
+
+\subsection{Evaluation}
+We report the area under the receiver operating characteristic curve (AUC) for ranking, the Brier score for accuracy of the
+probabilities, and the slope and intercept of a logistic recalibration for calibration. We report each for all events, for tidal
+and non-tidal sensors, and for sensors present in and absent from training. Tidal influence is strongly related to persistence, so
+a pooled AUC can be high even if a model does no more than separate the two sensor types. Results within each type test whether
+early readings add information.
+
+We computed 95\% percentile intervals from 2,000 bootstrap samples that resample whole storms. Differences between models and
+reference forecasts use the same samples. These intervals do not account for repeated observations of a sensor across storms or
+for multiple comparisons.
+
+\subsection{Reproducibility}
+The code verifies a checksum of the event file and rebuilds all tables and figures. Automated tests check that storms do not cross
+splits, that no reading after minute five enters the model inputs, and that test outcomes are withheld from the modeling table.
+\todo{repository link, if it will be public}
