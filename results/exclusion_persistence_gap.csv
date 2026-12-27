@@ -1,0 +1,7 @@
+split,held_fixed,strata_used,excluded_minus_included_rate,lo,hi
+train,nothing,1,0.101258,-0.0434325,0.215707
+train,tidal_sensor,2,0.0747293,-0.0183856,0.161445
+train,sensor_id,32,0.0266408,-0.0698289,0.110929
+validation,nothing,1,0.0587583,-0.118729,0.210588
+validation,tidal_sensor,2,0.0516817,-0.0992641,0.178045
+validation,sensor_id,32,0.00111531,-0.15936,0.137248

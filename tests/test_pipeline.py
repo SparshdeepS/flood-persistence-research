@@ -90,6 +90,19 @@ def test_calibration_recovers_truth():
     assert ev.calibration((rng.random(40000) < p).astype(int), p) == pytest.approx((1, 0), abs=.05)
 
 
+def test_final_scoring_is_locked_until_frozen(tmp_path):
+    f = tmp_path / "c.yaml"
+    for text, ok in (("final:\n  methodology_frozen: false\n", False), ("", False), ("final:\n  methodology_frozen: true  # agreed\n", True)):
+        f.write_text(text)
+        if ok:
+            ev.require_freeze(f)
+        else:
+            with pytest.raises(SystemExit):
+                ev.require_freeze(f)
+    with pytest.raises(SystemExit):
+        ev.require_freeze(tmp_path / "missing.yaml")
+
+
 def test_incomplete_predictions_are_refused():
     with pytest.raises(SystemExit):
         ev.attach(ev.load_split("val"), pd.DataFrame({"event_no": [1922], "m": [.5]}))

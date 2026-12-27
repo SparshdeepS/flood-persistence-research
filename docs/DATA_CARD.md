@@ -7,7 +7,8 @@
 
 1. **The tidal flag is the baseline to beat.** On 2025 events, a forecast using only the city's tidal flag scores
    AUC 0.695 and Brier 0.200. The pilot's early-history model scores 0.619 and 0.235. The AUC difference is -0.076
-   (95% interval -0.136 to -0.011). The pilot was never given the flag, so this shows a missing input and a missing
+   (95% interval -0.136 to -0.011 resampling storms, but -0.181 to 0.035 resampling storms and sensors together, so the
+   deficit itself is not certain). The pilot was never given the flag, so this shows a missing input and a missing
    baseline. It does not show that the first five minutes carry no signal.
 2. **Early readings may help most at non-tidal sensors.** There the early-history model ranks events better than chance
    (AUC 0.598, interval 0.537 to 0.766), but its probabilities are far too high (Brier 0.353 against 0.230 for the flag).
@@ -87,7 +88,8 @@ also need to account for reporting delay.
 
 `pipeline/evaluate.py` reports AUC, Brier score and calibration, overall and by tidal type and seen or unseen sensor.
 Intervals are 95% percentile bootstraps that resample whole storms (2,000 draws). They do not account for repeated
-sensors across storms or for many comparisons.
+sensors across storms, so they are often too narrow. Use the two-way intervals from `pipeline/verify_2025.py` or
+`experiments/tidal_analysis.py` for conclusions. Nothing is adjusted for many comparisons.
 
 ## Rebuild
 
