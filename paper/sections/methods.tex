@@ -38,7 +38,7 @@ We treat tidal influence in two ways. The city's indicator has one value for eac
 allow it as a predictor. Its documentation defines it by whether the water levels recorded at the sensor are affected by tides,
 and gives no date of assignment. The metadata table was created in December 2025, so we cannot confirm that every value was set
 before the 2025 floods. It does not appear to be derived from recorded floods alone: 11 of the 67 tidally influenced sensors
-have no event in the dataset. \todo{ask FloodNet how and when the indicator is assigned}
+have no event in the dataset. We treat the unknown assignment date as a limitation.
 
 Separately, we labeled the likely cause of each event for descriptive analysis only. At tidally influenced sensors, an event had high tide if the Battery level reached MHHW between 1~h before and 3~h after the onset hour. An event was
 wet if hourly rainfall, taking the wettest of the three stations in each hour, totaled at least 0.05~in from 3~h before to 1~h
