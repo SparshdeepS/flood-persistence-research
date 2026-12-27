@@ -150,6 +150,8 @@ ROC-AUC on 2025 with two-way intervals, and Brier score:
 - About 30 forecasts were compared in several strata without adjustment. Treat single intervals that exclude zero as leads, not proof.
 - The training CV ROC-AUC gain over the flag (+0.151) should not be quoted. The flag's forecast moves with each fold's base rate, which lowers its pooled ROC-AUC. Use the Brier difference.
 
+**Matched pairs completed later.** LightGBM and CatBoost were added with the flag, without retuning. In training CV log loss CatBoost gives 0.423 and LightGBM 0.433, both behind Random Forest (0.418), so the proposed model did not change. Within every one of the five full-feature pairs, adding the flag lowered training log loss.
+
 ## 11. Experiment H: minimum readings and coverage
 
 | Rule (last reading at 235 s or later) | Training coverage | 2025 coverage | RF + flag, same 517 events | RF + flag, all 681 active floods |
@@ -213,8 +215,10 @@ To check individual forecasts with the coauthor's evaluator:
 
 | File in `results/` | Contents |
 |---|---|
-| predictions_2025_main.csv | 15 main models, one row per 2025 event, ready for `pipeline/evaluate.py` |
-| predictions_2025_all_models.csv | Every model at 5 minutes. Specialists are blank outside their sensor type |
+| predictions_2025_main.csv | tidal_only and 7 matched pairs with and without tidal_sensor, one row per 2025 event |
+| predictions_2025_all_models.csv | Every 5-minute model that covers all events |
+| predictions_2025_specialists.csv | Models trained on one sensor type, blank for the other |
+| cv_folds.csv | Exact fold of every training event |
 | predictions_2025_ablation.csv | Feature-set variants (`model__feature_set`) |
 | predictions_2025_windows.csv | Observation windows, long format |
 | predictions_2025_eligibility.csv | Minimum-reading rules, long format |

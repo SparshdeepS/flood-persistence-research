@@ -102,7 +102,8 @@ Battery water level, its change over the previous hour, and rainfall in the thre
 sensor's own history, using only floods that had ended before the event began.
 
 The models were logistic regression with an $L_2$ penalty, random forest \cite{breiman2001}, XGBoost \cite{chen2016}, LightGBM
-\cite{ke2017}, and CatBoost \cite{prokhorenkova2018}. LightGBM and CatBoost were fitted to the water features only. Logistic
+\cite{ke2017}, and CatBoost \cite{prokhorenkova2018}.
+LightGBM and CatBoost were compared with and without the tidal indicator only. Logistic
 regression used signed logarithms of the features, the square of log current depth, and standardization. Missing values were
 replaced by training medians. All preprocessing was fitted on training events only. Predictions from tree models are averages
 over five random seeds. We did not weight the classes. Two logistic models from our pilot study serve as baselines: one uses
