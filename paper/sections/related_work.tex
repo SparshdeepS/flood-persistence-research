@@ -3,10 +3,16 @@
 FloodNet measures street flooding in New York City with low-cost ultrasonic sensors that report about once per minute
 \cite{mydlarz2024}. The network records both rain-driven and tidal floods, and its designers aim to release data within
 5 to 10 minutes of a flood starting. They also report that weak radio signal causes lost readings: among 21 sensors studied
-over six months, six delivered only 35\% to 46\% of their expected data. Land-based sensors have likewise been used to
-measure how often coastal streets flood \cite{hino2025}. OTTER-NYC combines FloodNet depths with rainfall, terrain, and
-catch-basin data to support flood-depth forecasting \cite{jin2026}. \todo{read OTTER-NYC in full; state its input window,
-horizons, and splits, and check whether it analyzes duration}
+over six months, six delivered only 35\% to 46\% of their expected data. Land-based sensors in coastal North
+Carolina showed that tide gauges are poor indicators of street flooding: they missed many floods, and floods on land generally
+lasted longer than the corresponding tide-gauge exceedances \cite{hino2025}.
+
+The closest dataset to ours is OTTER-NYC, which combines FloodNet depths with rainfall, terrain, and catch-basin data
+\cite{jin2026}. Its benchmark uses the previous 60~min of observations to predict maximum depth over the next 10, 30, and
+60~min, with a chronological split. It differs from our study in two ways. First, it predicts depth, not whether a flood will
+persist. Second, it targets rain-driven floods and keeps an event only if rain fell in the 3~h before its peak. Applying a
+similar rule with hourly rainfall from three airports, we estimate that it would exclude about half of the reviewed FloodNet
+events that began through August 2025 (760 of 1,593), nearly all of them at tidally influenced sensors. We retain these floods.
 
 \subsection{Predicting flood depth and extent}
 Most data-driven work predicts how deep or how widespread flooding will be. Recurrent and convolutional networks have
