@@ -111,10 +111,12 @@ current depth, and the other adds the slope, variation, and last change of log d
 each event has three to five readings in most cases and only 140 training events were short.
 
 We tuned each model with 40 Optuna trials \cite{akiba2019}, minimizing log loss pooled over four forward-chaining folds. Tuning
-used the 687 training events of the pilot split, which ends on December 28, 2024, and water features only. It was not repeated
-when one event and the tidal inputs were added. The selected trees were shallow; the random forest has a maximum depth of two.
+used the 687 training events of the pilot split, which ends on December 28, 2024, and water features only. In a
+final round, whose rules we recorded in advance, we tuned every model again with 40 trials on all 688 training events, with and
+without the tidal indicator; no retuned model improved on the best existing one. The selected trees were shallow; the random forest has a maximum depth of two.
 By training-fold log loss, the best of the models that we compared was the random forest with water features and the tidal
-indicator (0.418, against 0.455 for the indicator alone). We proposed the tidal inputs after seeing 2025 results.
+indicator (0.418, against 0.455 for the indicator alone), although
+the leading models were nearly tied. We proposed the tidal inputs after seeing 2025 results.
 \todo{state the final model and primary claim once frozen}
 
 \subsection{Reference forecasts}
