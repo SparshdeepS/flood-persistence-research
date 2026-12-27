@@ -36,6 +36,25 @@ Merged the coauthor's draft and checked `paper/sections/methods.tex` against cod
 
 Plan pushed first (`docs/TUNING_PLAN.md`), then 400 trials on 2020-2024 folds only. No 2025 score was computed. The existing Random Forest with water + tidal_sensor kept first place (log loss 0.4181; retuned Random Forest 0.4185, XGBoost 0.4216, tidal_only 0.4552). **Retuning brought no improvement to the best model.** The proposal is unchanged and not frozen. Details: `docs/MODEL_DOCUMENTATION.md`, section 5b.
 
+## Final 2026 result (run once, 2026-12-26, after freeze commit `6ba34ce`)
+
+**The main claim was not supported.** At non-tidal sensors the frozen model's AUC was 0.498 [0.363, 0.638] on 684 floods. The criterion was a lower limit above 0.5. The 2025 result (0.663) did not hold up.
+
+| Agreed measure (two-way 95% interval) | 2026 | Reading |
+|---|---|---|
+| **Primary: AUC, non-tidal** | **0.498 [0.363, 0.638]** | Not supported |
+| Brier minus tidal flag, non-tidal | +0.014 [-0.017, 0.048] | No improvement shown |
+| AUC minus tidal flag, all 1,526 floods | +0.029 [-0.015, 0.081] | Not established (0.736 against 0.707) |
+| Brier minus tidal flag, all | -0.002 [-0.021, 0.016] | No difference shown |
+
+The interval is wide, so this shows no evidence of skill; it does not prove that none exists.
+
+**Exploratory, not a replacement for the main claim.** Within tidal sensors the model's AUC was 0.630 [0.512, 0.745] on 842 floods; it was 0.560 [0.390, 0.709] in 2025. Within non-tidal sensors no model's interval excluded 0.5. The tidal flag alone reached AUC 0.707, close to its 0.695 in 2025. At a 0.5 threshold the model was 66.5% accurate and the flag 71.0%.
+
+**Checks.** Rebuilding the model with the coauthor's separate feature code gave the same 1,526 forecasts (largest difference 1e-16). Event counts and outcomes match the splits. Files: `results/final_2026.json`, `results/final_2026_predictions.csv`.
+
+**Restarted floods joined (sensitivity analysis, `pipeline/verify_2026.py`).** Joining changes 12 eligible outcomes. Non-tidal AUC is 0.492 [0.357, 0.633] with restarts kept as events and 0.502 [0.365, 0.644] with the 50 restarts removed. The conclusion does not change. All values are in `results/independent_check_2026.csv`.
+
 ## 1. Pilot reproduction (2026-12-26)
 
 `reproduce.py` returned every published figure and matched all 1,204 saved scores within 1e-9. The new pipeline independently rebuilds the same events, labels and both models' scores (tolerance 1e-5, tested).

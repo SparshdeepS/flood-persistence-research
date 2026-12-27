@@ -1,0 +1,10 @@
+Street-flood sensors can report that water is rising, but not how long it will stay. We asked whether the first five minutes of
+depth readings from New York City's FloodNet sensors show that a flood will last more than 65~minutes. We trained models on 688
+floods from 2020 through 2024 and compared them with a simple reference: whether the city lists the sensor as tidally influenced.
+In exploratory tests on 517 floods from 2025, a random forest that combined early readings with this indicator ranked floods
+better than chance at non-tidal sensors, where the indicator cannot help (AUC 0.663). We then fixed the model, the main test, and
+its criterion, and evaluated 1,526 floods from 2026 once. The result did not hold: the AUC at non-tidal sensors was 0.498
+(95\% interval 0.363 to 0.638). Across all sensors, the model reached 0.736 and the indicator alone 0.707, and the interval for the
+difference included zero. Most of the apparent skill therefore came from the type of location, not from the first five minutes of
+water. Our results show why early-warning models for floods should be compared with location alone, and why promising results
+should be tested on later data under rules set in advance.

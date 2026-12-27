@@ -14,7 +14,7 @@ timestamps (1), a reported peak that differs from the profile by more than 0.02~
 start before the listed installation date (2), a duration over 72~h (1), and overlap with the previous event at the same sensor
 (13). We also flagged 72 events that began within 10~min of the previous event's end, or before it ended, because these may
 continue one flood. Of these, 68 occurred in 2026, which suggests that event segmentation changed. As a sensitivity analysis,
-we joined such events and recomputed the outcome.
+we joined such events and recomputed the outcome, first keeping each restart as its own event and then removing it.
 
 \subsection{Prediction task}
 At five minutes after onset, we predict whether a flood will last beyond minute 65. For event $i$ with recorded duration $D_i$
@@ -53,11 +53,11 @@ January through November 2026 the test set. We used 2025 for validation because 
 We grouped events into storms by starting a new group whenever more than 6~h passed with no recorded flood anywhere in the city.
 No storm crosses a split. Tuning used only training events, in four forward-chaining folds that also keep storms whole (Section~\ref{sec:models}).
 
-The 2026 set is reserved for a single evaluation of the final models. Before it was reserved, we saw 2026 persistence rates,
+We reserved the 2026 set for a single evaluation of the final model. Before it was reserved, we saw 2026 persistence rates,
 overall and by sensor type, along with the median duration, the outcomes of two individual events, and the number of outcomes
 that change when restarted floods are joined. The rates by
-sensor type partly reveal how the tidal indicator will perform on the test set. No forecast was scored on it, and no
-relationship between water readings and outcomes was summarized. \todo{confirm this still holds at submission}
+sensor type partly reveal how the tidal indicator would perform on the test set. We fixed the model, the main test, and its criterion before any
+forecast was scored on 2026, and before any relationship between water readings and outcomes in that year was summarized.
 
 \begin{table}[t]
 \caption{Eligible events in each split}
@@ -74,7 +74,7 @@ Storm groups & 240 & 141 & 174 \\
 Sensors & 62 & 127 & 265 \\
 At tidal sensors & 597 & 351 & 842 \\
 At sensors not in training & 0 & 157 & 936 \\
-Lasting over 65 min & 79.7\% & 63.6\% & \todo{final} \\
+Lasting over 65 min & 79.7\% & 63.6\% & 58.4\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -120,7 +120,9 @@ without the tidal indicator; no retuned model improved on the best existing one.
 By training-fold log loss, the best of the models that we compared was the random forest with water features and the tidal
 indicator (0.418, against 0.455 for the indicator alone), although
 the leading models were nearly tied. We proposed the tidal inputs after seeing 2025 results.
-\todo{state the final model and primary claim once frozen}
+We fixed this model as the final one, trained on all 688 training events. Our main claim was that it ranks floods at non-tidal
+sensors better than chance. The criterion was that the lower limit of the 95\% interval for its 2026 AUC there, resampling storms and
+sensors, exceed 0.5.
 
 \subsection{Reference forecasts}
 A useful model should improve on what the location alone suggests. We compare against three forecasts estimated from

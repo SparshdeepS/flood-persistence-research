@@ -1,4 +1,4 @@
-"""Locked final evaluation on 2026. NOT YET RUN.
+"""Locked final evaluation on 2026. Run once on 26 December 2026, after the freeze (commit 6ba34ce).
 
 Refuses to touch 2026 unless configs/experiment_config.yaml has
 final.methodology_frozen: true and a selected_model, and --unlock-2026 is given.

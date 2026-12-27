@@ -2,7 +2,7 @@
 
 Features, search spaces, folds, seeds and the full disclosure of 2025 use are in `docs/MODEL_DOCUMENTATION.md`. **All further selection uses training folds only (`results/cv_folds.csv`, column `cv_fold`), never 2025 scores.**
 
-Status: **not frozen**. All 2025 numbers are exploratory. The 2026 evaluation has not been run.
+Status: **frozen on 26 December 2026**, before 2026 was scored. All 2025 numbers are exploratory. The 2026 test has been run once: **the main claim was not supported** (see RESEARCH_LOG.md).
 
 ## Task
 
@@ -98,9 +98,9 @@ His `cv_storm_fold` and `cv_sensor_fold` include 2025 events and are not ordered
 
 **2026 lock.** Our loader drops 2026 rows on read. `pipeline/build_dataset.py` computes 2026 targets in memory from the raw file but writes them as blank. `pipeline/evaluate.py --final` and `experiments/final_evaluation.py` both refuse to run until the config is frozen.
 
-## 2026 test (agreed by both authors, not yet frozen)
+## 2026 test (agreed by both authors and frozen)
 
-Written on 26 December 2026, before any 2026 forecast was scored, and agreed as written by both authors. **2026 stays locked until the method is frozen.**
+Written on 26 December 2026, before any 2026 forecast was scored, and agreed as written by both authors. The method was then frozen, and only after that was 2026 opened.
 
 **Main claim.** The first five minutes of water readings carry information about flood persistence at non-tidal sensors, where the tidal flag is constant and cannot rank floods.
 
@@ -120,12 +120,14 @@ Written on 26 December 2026, before any 2026 forecast was scored, and agreed as 
 
 **Evidence so far is thin.** Within non-tidal floods the model's AUC is 0.577 on the training folds (64 floods) and 0.663 [0.519, 0.894] on 2025 (166 floods, 82 of them from one storm). The claim was chosen after seeing 2025, so 2025 cannot confirm it. The coauthor has also seen that about 40% of 2026 non-tidal floods persisted; that does not reveal how well the model ranks them.
 
-## Decisions needed before freezing
+## Frozen decisions
 
-Settled: the final model (Random Forest, water + tidal flag, existing settings), the primary test above, and training on 2020-2024.
+| Decision | Choice |
+|---|---|
+| Model | Random Forest, 21 water features + `tidal_sensor`, settings in `configs/tuned_params.json`, seeds 0-4 |
+| Training data | 688 eligible events, 2020-2024 |
+| Eligibility | At least 3 readings in the first five minutes, last at 235 s or later |
+| Main test | The primary test above |
+| Tidal flag | Used as an input. Its assignment date is unknown and FloodNet was not contacted; stated as a limitation. 11 of the 67 tidal sensors have no event in the dataset, so it was not derived from recorded floods alone |
 
-Still open:
-1. **Tidal flag.** FloodNet was not contacted. The coauthor proposes to proceed and state the unknown assignment date as a limitation; this needs agreement from both authors. 11 of the 67 tidal sensors have no event in the dataset, so the flag was not derived from recorded floods alone, but its assignment dates are unknown.
-2. **Eligibility.** The coauthor favors keeping the 3-reading rule, which the test above uses. Experiment H found that conclusions do not depend on it.
-
-To freeze, both authors confirm, then set `final.methodology_frozen: true` and `final.selected_model: random_forest` in the config.
+None of these changes after 2026 is opened.

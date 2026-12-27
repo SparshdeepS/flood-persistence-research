@@ -1,0 +1,72 @@
+\section{Results}
+\label{sec:results}
+Intervals in this section are 95\% and resample storms and sensors together. Results for 2025 are exploratory, because they
+informed some of our choices. The 2026 results come from one evaluation of the frozen model.
+
+\subsection{Exploratory results on 2025}
+Location was a strong predictor. The tidal indicator alone reached an AUC of 0.695, above both the pilot model
+(0.619) and the random forest given only water readings (0.643). Adding the indicator to
+the forest raised its AUC to 0.733. The gain over the indicator alone was $+0.038$ (95\% interval $-0.021$ to $+0.110$), so
+an overall improvement was not established.
+
+At non-tidal sensors, where the indicator cannot rank floods, the forest with water readings and the indicator reached an AUC of
+0.663 [0.519, 0.894] on 166 floods. We made this result our main claim and tested it on 2026. The evidence was already
+limited: on the training folds, the same model's AUC at non-tidal sensors was 0.577, from 64 floods.
+
+\subsection{The 2026 test}
+The main claim was not supported. On 684 floods at non-tidal sensors, the model's AUC was 0.498 [0.363, 0.638], no
+better than chance. Our criterion required the lower limit to exceed 0.5. The interval is wide, so the test does not rule out a
+modest effect, but it gives no evidence of one. The Brier score at these sensors was 0.245, against
+0.231 for the indicator alone (difference $+0.014$, 95\% interval $-0.017$ to $+0.048$).
+
+Over all 1,526 floods, the model's AUC was 0.736 and the indicator's was 0.707. The gain was
+$+0.029$, with an interval that again included zero ($-0.015$ to $+0.081$), and the Brier scores were nearly equal
+(0.205 and 0.207). Table~\ref{tab:results} gives both years.
+
+Joining floods that restarted within 10~min did not change these conclusions. It changed 12 of the 1,526 outcomes, and the AUC at
+non-tidal sensors became 0.492 [0.357, 0.633]. When the 50 restarts were also removed as separate events, it was 0.502
+[0.365, 0.644] on 650 floods. The gain over the indicator across all sensors was $+0.026$ in both cases, and both intervals
+included zero.
+
+\begin{table*}[t]
+\caption{AUC with 95\% intervals that resample storms and sensors. The indicator is constant within a sensor type, so its AUC there is 0.500 by definition.}
+\label{tab:results}
+\centering
+\begin{tabular}{llccc}
+\toprule
+Forecast & Year & All sensors & Tidal sensors & Non-tidal sensors \\
+\midrule
+Tidal indicator alone & 2025 & 0.695 [0.568, 0.776] & 0.500 & 0.500 \\
+ & 2026 & 0.707 [0.607, 0.777] & 0.500 & 0.500 \\[2pt]
+Sensor history & 2025 & 0.750 [0.609, 0.831] & 0.643 [0.441, 0.789] & 0.543 [0.374, 0.636] \\
+ & 2026 & 0.733 [0.639, 0.795] & 0.599 [0.473, 0.709] & 0.519 [0.464, 0.572] \\[2pt]
+Pilot, early history & 2025 & 0.619 [0.486, 0.708] & 0.534 [0.381, 0.681] & 0.597 [0.460, 0.813] \\
+ & 2026 & 0.604 [0.530, 0.658] & 0.559 [0.462, 0.647] & 0.556 [0.460, 0.662] \\[2pt]
+Forest, water only & 2025 & 0.643 [0.531, 0.736] & 0.619 [0.470, 0.759] & 0.514 [0.397, 0.770] \\
+ & 2026 & 0.623 [0.547, 0.688] & 0.590 [0.484, 0.686] & 0.575 [0.483, 0.669] \\[2pt]
+Forest, water + indicator & 2025 & 0.733 [0.596, 0.832] & 0.560 [0.388, 0.705] & 0.663 [0.519, 0.894] \\
+ & 2026 & 0.736 [0.633, 0.804] & 0.630 [0.512, 0.745] & 0.498 [0.363, 0.638] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{What carried over from 2025 to 2026}
+The indicator's AUC was stable, at 0.695 in 2025 and 0.707 in 2026. In 2026, 77\% of floods at tidal sensors
+persisted, compared with 36\% at non-tidal sensors. Most of the ranking ability of the full model was therefore
+available from the sensor's type, before any water was measured.
+
+The non-tidal result did not carry over. One storm supplied 82 of the 166 non-tidal floods in 2025, but removing it raised the 2025 AUC
+to 0.761, so that storm does not explain the difference. We did not identify a cause, and we made no change to the model after
+seeing the 2026 results.
+
+At tidal sensors, the model's 2026 AUC was 0.630 [0.512, 0.745]. We did not specify this comparison in advance, and the 2025
+value was 0.560 [0.388, 0.705]. We report it as a question for future data, not as a confirmed finding.
+
+\subsection{Sensitivity analyses on 2025}
+Waiting longer helped. On the 409 floods in 2025 that were eligible at every window, a random forest given only water readings gained $+0.133$ in AUC with
+15~min of readings instead of 5~min (95\% interval $+0.081$ to $+0.198$). The gain at 10~min was $+0.017$
+(95\% interval $-0.040$ to $+0.105$). These floods had all lasted beyond 16~min, so the values do not apply to every flood.
+
+The eligibility rule mattered little. Requiring one reading instead of three raised coverage of active floods in 2025 from 76\% to
+84\%, and the AUC at non-tidal sensors was 0.667 instead of 0.663. We did not repeat
+the window and eligibility analyses on 2026.

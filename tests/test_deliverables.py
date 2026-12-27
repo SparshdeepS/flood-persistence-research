@@ -41,9 +41,11 @@ def test_no_2026_event_in_any_result_file():
     audit = pd.read_csv(ROOT / "data/processed/events_audit.csv", usecols=["event_no", "split"])
     locked |= set(audit.event_no[audit.split == "test"])
     for f in R.rglob("*.csv"):
+        if f.name == "final_2026_predictions.csv":      # the single final run, after the freeze
+            continue
         d = pd.read_csv(f)
         assert "event_no" not in d or not locked & set(d.event_no), f.name
-    assert not list(R.glob("final_2026*"))
+    assert not list(R.glob("final_2026*")) or load_config()["final"]["methodology_frozen"]
 
 
 def test_folds_are_training_only_ordered_and_storm_disjoint():
