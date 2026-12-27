@@ -2,10 +2,9 @@
 
 Objective: pooled log loss over forward-chaining, storm-disjoint folds.
 Every model gets the same number of trials. The committed values come from the
-pilot split (687 events). Any further tuning must use --protocol final, which
-follows the coauthor's storm groups and writes to a separate file.
+pilot split (687 events). The final round is in
+final_tuning.py and follows docs/TUNING_PLAN.md.
 """
-import argparse
 import json
 import platform
 import time
@@ -39,20 +38,16 @@ def tune(name, X, y, folds, trials, seed):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--protocol", choices=["pilot", "final"], default="pilot")
-    protocol = ap.parse_args().protocol
-    tag = "" if protocol == "pilot" else "_final"
     cfg = c.load_config()
-    meta, X = c.pilot_dataset(cfg, protocol=protocol)
+    meta, X = c.pilot_dataset(cfg, protocol="pilot")
     tr = meta.split == "train"
     meta, X = meta[tr].reset_index(drop=True), X.loc[tr, c.PRIMARY].reset_index(drop=True)
     y, folds = meta.y.to_numpy(), c.chronological_folds(meta, cfg["tuning"]["folds"])
     for a, b in folds:
         print(f"fold: train {len(a)} valid {len(b)} (short floods {int((y[b] == 0).sum())})")
     out = Parallel(n_jobs=5)(delayed(tune)(m, X, y, folds, cfg["tuning"]["trials"], cfg["seed"]) for m in c.TUNABLE)
-    c.TUNED_PATH.with_name(f"tuned_params{tag}.json").write_text(json.dumps({n: r for n, r, _ in out}, indent=2) + "\n")
-    c.save(c.pd.DataFrame([row for *_, log in out for row in log]), f"tuning_trials{tag}.csv")
+    c.TUNED_PATH.write_text(json.dumps({n: r for n, r, _ in out}, indent=2) + "\n")
+    c.save(c.pd.DataFrame([row for *_, log in out for row in log]), "tuning_trials.csv")
     for n, r, _ in out:
         print(n, r)
     print(platform.platform(), platform.processor(), "single-threaded models, 5 processes, CPU only")

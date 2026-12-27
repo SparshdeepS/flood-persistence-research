@@ -144,4 +144,4 @@ The first command creates the environment. The second rebuilds every result exce
     python experiments/export_predictions.py
     python -m pytest tests/test_deliverables.py
 
-For any further tuning: `python experiments/optimize_models.py --protocol final`. It uses `cv_fold` and writes to `configs/tuned_params_final.json`, leaving the current values alone. Tiny numerical differences are possible on other hardware.
+The final tuning round follows `docs/TUNING_PLAN.md`: `python experiments/final_tuning.py`. It uses `cv_fold` and writes to separate files. Tiny numerical differences are possible on other hardware.
