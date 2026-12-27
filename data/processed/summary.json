@@ -1,0 +1,59 @@
+{
+  "events": 3829,
+  "eligible": 2731,
+  "storm_groups": 784,
+  "flags": {
+    "flag_bad_onset_field": 1,
+    "flag_time_not_increasing": 1,
+    "flag_peak_mismatch": 54,
+    "flag_starts_wet": 119,
+    "flag_before_install": 2,
+    "flag_over_72h": 1,
+    "flag_overlaps_previous": 13,
+    "flag_continuation": 72
+  },
+  "splits": {
+    "train": {
+      "events": 1226,
+      "eligible": 688,
+      "sensors": 62,
+      "storm_groups": 240,
+      "from_unseen_sensors": 0,
+      "tidal_sensor_events": 597,
+      "persistence_rate": 0.7965,
+      "target_changed_by_merging": 0
+    },
+    "val": {
+      "events": 682,
+      "eligible": 517,
+      "sensors": 127,
+      "storm_groups": 141,
+      "from_unseen_sensors": 157,
+      "tidal_sensor_events": 351,
+      "persistence_rate": 0.6364,
+      "target_changed_by_merging": 0
+    },
+    "test": {
+      "events": 1921,
+      "eligible": 1526,
+      "sensors": 265,
+      "storm_groups": 174,
+      "from_unseen_sensors": 936,
+      "tidal_sensor_events": 842,
+      "persistence_rate": null,
+      "target_changed_by_merging": null
+    }
+  },
+  "cause_by_sensor_type": {
+    "non_tidal_sensor": {
+      "rain": 1134,
+      "undetermined": 139
+    },
+    "tidal_sensor": {
+      "tidal": 1487,
+      "compound": 764,
+      "rain": 220,
+      "undetermined": 85
+    }
+  }
+}

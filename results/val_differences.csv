@@ -1,0 +1,21 @@
+stratum,model,versus,d_auc,d_auc_lo,d_auc_hi,d_brier,d_brier_lo,d_brier_hi
+all,pilot_depth_only,ref_tidal_flag,-0.1533,-0.2153,-0.0217,0.0493,0.0111,0.0791
+all,pilot_depth_only,ref_sensor_history,-0.2085,-0.269,-0.0797,0.0535,0.0127,0.0846
+all,pilot_early_history,ref_tidal_flag,-0.0757,-0.136,-0.0108,0.035,0.0076,0.0556
+all,pilot_early_history,ref_sensor_history,-0.1309,-0.2113,-0.0651,0.0392,0.0093,0.0613
+tidal sensors,pilot_depth_only,ref_tidal_flag,0.1057,0.0325,0.1742,-0.0093,-0.0156,-0.0036
+tidal sensors,pilot_depth_only,ref_sensor_history,-0.0377,-0.1485,0.0804,-0.0045,-0.0136,0.0033
+tidal sensors,pilot_early_history,ref_tidal_flag,0.0347,-0.0432,0.1137,-0.0065,-0.0183,0.0031
+tidal sensors,pilot_early_history,ref_sensor_history,-0.1088,-0.2145,0.0212,-0.0017,-0.0158,0.0102
+non-tidal sensors,pilot_depth_only,ref_tidal_flag,-0.087,-0.175,0.0132,0.1733,0.1158,0.2608
+non-tidal sensors,pilot_depth_only,ref_sensor_history,-0.1304,-0.2137,0.0444,0.176,0.1084,0.2604
+non-tidal sensors,pilot_early_history,ref_tidal_flag,0.0981,0.0374,0.266,0.1229,0.0782,0.1948
+non-tidal sensors,pilot_early_history,ref_sensor_history,0.0547,-0.0237,0.2939,0.1256,0.0749,0.1931
+seen sensors,pilot_depth_only,ref_tidal_flag,-0.0112,-0.0933,0.0892,0.0078,-0.007,0.0241
+seen sensors,pilot_depth_only,ref_sensor_history,-0.1114,-0.2085,0.0047,0.0138,-0.0041,0.0299
+seen sensors,pilot_early_history,ref_tidal_flag,-0.0351,-0.1158,0.0526,0.0082,-0.0101,0.0274
+seen sensors,pilot_early_history,ref_sensor_history,-0.1352,-0.2454,-0.0266,0.0141,-0.0056,0.0324
+unseen sensors,pilot_depth_only,ref_tidal_flag,-0.1657,-0.3051,-0.0433,0.1445,0.0513,0.1883
+unseen sensors,pilot_depth_only,ref_sensor_history,-0.1657,-0.3051,-0.0433,0.1445,0.0513,0.1883
+unseen sensors,pilot_early_history,ref_tidal_flag,0.0164,-0.0634,0.1414,0.0966,0.0269,0.128
+unseen sensors,pilot_early_history,ref_sensor_history,0.0164,-0.0634,0.1414,0.0966,0.0269,0.128
