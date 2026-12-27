@@ -1,0 +1,9 @@
+sensor_removed,n_removed,removed_rate,seen,depth_only_auc,pilot_early_auc,logistic_auc,random_forest_auc,xgboost_auc
+BX-ditmars-st-hunter-ave-1kwrk0,71,0.929577,True,0.513111,0.597291,0.573978,0.609674,0.592252
+Q-brookville-blvd-rockaway-blvd-1-23ndo0,57,0.719298,True,0.532037,0.626797,0.60885,0.648438,0.629673
+Q-brookville-blvd-rockaway-blvd-2-23nei0,48,0.875,True,0.537897,0.614657,0.600777,0.645767,0.635199
+Q-brookville-blvd-149th-ave-3-23nfdo,36,0.472222,True,0.550467,0.637896,0.619367,0.662295,0.640277
+Q-russell-st-1-07zqc0,19,0.894737,True,0.530406,0.615712,0.595723,0.638691,0.622096
+Q-beach-35-st-beach-channel-dr-1oeug0,18,0.555556,True,0.539464,0.631452,0.61193,0.650357,0.631374
+Q-beach-84-st-0me680,16,0.9375,True,0.549406,0.621666,0.60404,0.649971,0.633903
+BX-webster-ave-e-166th-st-215110,15,0.4,False,0.550115,0.62153,0.602383,0.648754,0.630031
