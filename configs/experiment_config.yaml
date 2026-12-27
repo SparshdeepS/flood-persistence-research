@@ -24,6 +24,6 @@ bootstrap_reps: 2000
 tuning: {trials: 40, folds: 4}
 observation_windows: [1, 3, 5, 10, 15]
 final:
-  methodology_frozen: false     # 2026 stays locked until the team sets this to true
-  selected_model: null
+  methodology_frozen: true      # frozen 26 December 2026 by both authors, before 2026 was scored
+  selected_model: random_forest # with water features + tidal_sensor, settings in tuned_params.json
   train_splits: [train]
