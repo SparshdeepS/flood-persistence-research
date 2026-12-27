@@ -125,7 +125,7 @@ Written on 26 December 2026, before any 2026 forecast was scored, and agreed as 
 Settled: the final model (Random Forest, water + tidal flag, existing settings), the primary test above, and training on 2020-2024.
 
 Still open:
-1. **Tidal flag.** The coauthor has emailed FloodNet. If there is no reply in time, proceed and state it as a limitation. 11 of the 67 tidal sensors have no event in the dataset, so the flag was not derived from recorded floods alone, but its assignment dates are unknown.
+1. **Tidal flag.** FloodNet has not been asked how or when it is assigned. The plan is to proceed and state this as a limitation. 11 of the 67 tidal sensors have no event in the dataset, so the flag was not derived from recorded floods alone, but its assignment dates are unknown.
 2. **Eligibility.** The coauthor favors keeping the 3-reading rule, which the test above uses. Experiment H found that conclusions do not depend on it.
 
 To freeze, both authors confirm, then set `final.methodology_frozen: true` and `final.selected_model: random_forest` in the config.
