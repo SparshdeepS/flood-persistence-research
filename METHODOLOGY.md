@@ -2,7 +2,7 @@
 
 Features, search spaces, folds, seeds and the full disclosure of 2025 use are in `docs/MODEL_DOCUMENTATION.md`. **All further selection uses training folds only (`results/cv_folds.csv`, column `cv_fold`), never 2025 scores.**
 
-Status: **frozen on 26 December 2026**, before 2026 was scored. All 2025 numbers are exploratory.
+Status: **frozen on 26 December 2026**, before 2026 was scored. All 2025 numbers are exploratory. The 2026 test has been run once: **the main claim was not supported** (see RESEARCH_LOG.md).
 
 ## Task
 
