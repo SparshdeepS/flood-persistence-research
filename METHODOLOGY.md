@@ -96,11 +96,11 @@ Rules require 1, 2 or 3 positive readings in (0, 300] s, with or without a last 
 
 His `cv_storm_fold` and `cv_sensor_fold` include 2025 events and are not ordered in time, so tuning stays on our training-only forward-chaining folds.
 
-**2026 lock.** Our loader drops 2026 rows on read. `pipeline/build_dataset.py` computes 2026 targets in memory from the raw file but writes them as blank. `pipeline/evaluate.py --final` has no freeze check, so it must not be run before the freeze; `experiments/final_evaluation.py` does have one.
+**2026 lock.** Our loader drops 2026 rows on read. `pipeline/build_dataset.py` computes 2026 targets in memory from the raw file but writes them as blank. `pipeline/evaluate.py --final` and `experiments/final_evaluation.py` both refuse to run until the config is frozen.
 
-## Proposed 2026 test (not yet agreed)
+## 2026 test (agreed by both authors, not yet frozen)
 
-Proposed on 26 December 2026, before any 2026 forecast was scored. Both authors support non-tidal sensors as the main claim; the exact test below still needs the coauthor's agreement. **This does not freeze the method or unlock 2026.**
+Written on 26 December 2026, before any 2026 forecast was scored, and agreed as written by both authors. **2026 stays locked until the method is frozen.**
 
 **Main claim.** The first five minutes of water readings carry information about flood persistence at non-tidal sensors, where the tidal flag is constant and cannot rank floods.
 
@@ -122,8 +122,10 @@ Proposed on 26 December 2026, before any 2026 forecast was scored. Both authors 
 
 ## Decisions needed before freezing
 
-1. Confirm with FloodNet how and when the tidal flag is assigned.
-2. Final model: proposed Random Forest, water + tidal flag. `final_evaluation.py` scores it beside the flag, site history, both pilot models and the water-only version.
-3. Primary claim: skill at non-tidal sensors, favored by both authors. Agree on the exact test above.
-4. Eligibility rule: 3 readings (pilot) or 1 reading (more coverage).
-5. Training years: 2020-2024 proposed, because that is the model both authors have checked.
+Settled: the final model (Random Forest, water + tidal flag, existing settings), the primary test above, and training on 2020-2024.
+
+Still open:
+1. **Tidal flag.** The coauthor has emailed FloodNet. If there is no reply in time, proceed and state it as a limitation. 11 of the 67 tidal sensors have no event in the dataset, so the flag was not derived from recorded floods alone, but its assignment dates are unknown.
+2. **Eligibility.** The coauthor favors keeping the 3-reading rule, which the test above uses. Experiment H found that conclusions do not depend on it.
+
+To freeze, both authors confirm, then set `final.methodology_frozen: true` and `final.selected_model: random_forest` in the config.
