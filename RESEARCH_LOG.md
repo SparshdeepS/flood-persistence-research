@@ -204,7 +204,7 @@ ROC-AUC on 2025 with two-way intervals, and Brier score:
 
 ## Suggested next steps
 
-1. Ask FloodNet how and when `tidally_influenced` is assigned.
+1. State the unknown assignment date of `tidally_influenced` as a limitation (FloodNet was not contacted).
 2. Agree the freeze decisions in METHODOLOGY.md, including one primary claim.
 3. Run `final_evaluation.py` once. The coauthor's table lists 1,526 eligible 2026 floods, many at unseen sensors, so the non-tidal question can be tested with far more data.
 

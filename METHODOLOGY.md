@@ -50,7 +50,7 @@ Undefined features (for example acceleration with two readings) are missing and 
 | Input | Verdict |
 |---|---|
 | Water features | Yes. Tested by corrupting every later reading |
-| `tidal_sensor` (city flag) | **Probably, but not proven.** It is one fixed value per location and describes geography, not an event. However, NYC Open Data defines it as whether levels "being recorded at the sensor" are affected by tides, the metadata table was created on 18 December 2025 and first published in February 2026, and it carries no assignment date. It could have been set or revised after 2025 floods were seen. Ask FloodNet when and how it is assigned |
+| `tidal_sensor` (city flag) | **Probably, but not proven.** It is one fixed value per location and describes geography, not an event. However, NYC Open Data defines it as whether levels "being recorded at the sensor" are affected by tides, the metadata table was created on 18 December 2025 and first published in February 2026, and it carries no assignment date. It could have been set or revised after 2025 floods were seen. FloodNet was not contacted; we state this as a limitation |
 | `ctx_tide_ft`, `ctx_tide_change_1h_ft`, `ctx_rain_prev3h_in` | Known at onset, using completed hours only. A live system would also face reporting delay and would use preliminary, not verified, tide levels |
 | Site history | Yes. Training events see only earlier events that had already ended; 2025 events see training events only |
 | `event_cause` (coauthor) | **Never a feature.** It uses tide and rain after minute 5. The loader renames it `posthoc_cause` |
@@ -125,7 +125,7 @@ Written on 26 December 2026, before any 2026 forecast was scored, and agreed as 
 Settled: the final model (Random Forest, water + tidal flag, existing settings), the primary test above, and training on 2020-2024.
 
 Still open:
-1. **Tidal flag.** FloodNet has not been asked how or when it is assigned. The plan is to proceed and state this as a limitation. 11 of the 67 tidal sensors have no event in the dataset, so the flag was not derived from recorded floods alone, but its assignment dates are unknown.
+1. **Tidal flag.** FloodNet was not contacted. The coauthor proposes to proceed and state the unknown assignment date as a limitation; this needs agreement from both authors. 11 of the 67 tidal sensors have no event in the dataset, so the flag was not derived from recorded floods alone, but its assignment dates are unknown.
 2. **Eligibility.** The coauthor favors keeping the 3-reading rule, which the test above uses. Experiment H found that conclusions do not depend on it.
 
 To freeze, both authors confirm, then set `final.methodology_frozen: true` and `final.selected_model: random_forest` in the config.

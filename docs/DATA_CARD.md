@@ -59,7 +59,7 @@ Flagged in `events_audit.csv`. Nothing is deleted or repaired, and the raw file 
 | `flag_overlaps_previous` | 13 | Starts before the same sensor's previous event ends. All in 2026 |
 | `flag_continuation` | 72 | Starts within 10 minutes of the previous event's end, or overlaps it. 68 are in 2026 |
 
-The concentration in 2026 suggests event segmentation changed. That is an inference, so ask FloodNet. `target_episode`
+The concentration in 2026 suggests event segmentation changed. That is an inference that we have not confirmed with FloodNet. `target_episode`
 joins restarts under 10 minutes apart. It changes no train or validation target and 14 of all 2026 events. Report it as
 a sensitivity check on the test set.
 
