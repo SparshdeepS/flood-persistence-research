@@ -53,6 +53,8 @@ The interval is wide, so this shows no evidence of skill; it does not prove that
 
 **Checks.** Rebuilding the model with the coauthor's separate feature code gave the same 1,526 forecasts (largest difference 1e-16). Event counts and outcomes match the splits. Files: `results/final_2026.json`, `results/final_2026_predictions.csv`.
 
+**Restarted floods joined (sensitivity analysis, `pipeline/verify_2026.py`).** Joining changes 12 eligible outcomes. Non-tidal AUC is 0.492 [0.357, 0.633] with restarts kept as events and 0.502 [0.365, 0.644] with the 50 restarts removed. The conclusion does not change. All values are in `results/independent_check_2026.csv`.
+
 ## 1. Pilot reproduction (2026-12-26)
 
 `reproduce.py` returned every published figure and matched all 1,204 saved scores within 1e-9. The new pipeline independently rebuilds the same events, labels and both models' scores (tolerance 1e-5, tested).

@@ -1,0 +1,22 @@
+analysis,statistic,n,n_nontidal,value,lo,hi
+as evaluated,Non-tidal AUC,1526,684,0.4975,0.3621,0.636
+as evaluated,Non-tidal Brier change,1526,684,0.0143,-0.0161,0.0482
+as evaluated,AUC gain,1526,684,0.0287,-0.0167,0.0805
+as evaluated,Brier change,1526,684,-0.002,-0.0196,0.0173
+as evaluated,Model AUC,1526,684,0.7356,0.6361,0.8049
+as evaluated,Flag AUC,1526,684,0.7068,0.6121,0.7732
+as evaluated,Tidal AUC,1526,684,0.63,0.5141,0.747
+"joined outcome, all events",Non-tidal AUC,1526,684,0.4916,0.3569,0.6331
+"joined outcome, all events",Non-tidal Brier change,1526,684,0.0142,-0.0165,0.0486
+"joined outcome, all events",AUC gain,1526,684,0.0258,-0.0205,0.0784
+"joined outcome, all events",Brier change,1526,684,-0.0012,-0.0187,0.0176
+"joined outcome, all events",Model AUC,1526,684,0.7303,0.6293,0.7997
+"joined outcome, all events",Flag AUC,1526,684,0.7045,0.6095,0.7717
+"joined outcome, all events",Tidal AUC,1526,684,0.6233,0.5087,0.7441
+"joined outcome, restarts removed",Non-tidal AUC,1476,650,0.5015,0.3646,0.644
+"joined outcome, restarts removed",Non-tidal Brier change,1476,650,0.0127,-0.0183,0.0475
+"joined outcome, restarts removed",AUC gain,1476,650,0.0263,-0.0183,0.0781
+"joined outcome, restarts removed",Brier change,1476,650,-0.0011,-0.0187,0.0178
+"joined outcome, restarts removed",Model AUC,1476,650,0.734,0.6372,0.8031
+"joined outcome, restarts removed",Flag AUC,1476,650,0.7077,0.6093,0.777
+"joined outcome, restarts removed",Tidal AUC,1476,650,0.615,0.4931,0.7391

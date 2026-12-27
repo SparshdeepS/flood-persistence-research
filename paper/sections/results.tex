@@ -1,6 +1,5 @@
 \section{Results}
 \label{sec:results}
-% Draft for both authors. Replaces the Results heading and its TODO in main.tex.
 Intervals in this section are 95\% and resample storms and sensors together. Results for 2025 are exploratory, because they
 informed some of our choices. The 2026 results come from one evaluation of the frozen model.
 
@@ -23,6 +22,11 @@ modest effect, but it gives no evidence of one. The Brier score at these sensors
 Over all 1,526 floods, the model's AUC was 0.736 and the indicator's was 0.707. The gain was
 $+0.029$, with an interval that again included zero ($-0.015$ to $+0.081$), and the Brier scores were nearly equal
 (0.205 and 0.207). Table~\ref{tab:results} gives both years.
+
+Joining floods that restarted within 10~min did not change these conclusions. It changed 12 of the 1,526 outcomes, and the AUC at
+non-tidal sensors became 0.492 [0.357, 0.633]. When the 50 restarts were also removed as separate events, it was 0.502
+[0.365, 0.644] on 650 floods. The gain over the indicator across all sensors was $+0.026$ in both cases, and both intervals
+included zero.
 
 \begin{table*}[t]
 \caption{AUC with 95\% intervals that resample storms and sensors. The indicator is constant within a sensor type, so its AUC there is 0.500 by definition.}
@@ -65,4 +69,4 @@ Waiting longer helped. On the 409 floods in 2025 that were eligible at every win
 
 The eligibility rule mattered little. Requiring one reading instead of three raised coverage of active floods in 2025 from 76\% to
 84\%, and the AUC at non-tidal sensors was 0.667 instead of 0.663. We did not repeat
-these analyses on 2026.
+the window and eligibility analyses on 2026.
