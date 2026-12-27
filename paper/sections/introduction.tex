@@ -1,0 +1,26 @@
+\section{Introduction}
+When water starts to collect on a street, the people who must respond need to know how long it will stay. A flood that drains
+within minutes and one that blocks a road for hours can look the same at first, but they call for different decisions about
+closures, detours, and crews. \todo{cite a source on how agencies use flood duration}
+
+Street sensors make it possible to ask this question early. FloodNet records water depth on New York City streets about once per
+minute and aims to release data within 5 to 10~minutes of a flood starting \cite{mydlarz2024}. A forecast made at minute five
+could therefore arrive with the first data. Existing work on street flooding mostly predicts how deep or how widespread the water
+will be, and the closest dataset to ours predicts maximum depth from an hour of observations \cite{jin2026}.
+
+We ask whether the first five minutes of depth readings can show that a flood will persist, which we define as lasting beyond
+minute~65. The question is harder than it first appears, because location already says a great deal. In our training data, 86\% of
+floods at tidally influenced sensors persisted, compared with 38\% at other sensors. A model can therefore score well by
+recognizing tidal sites without learning anything from the water. We separate the two by comparing every model with a forecast that
+uses only the sensor's tidal indicator, and by measuring performance within each type of sensor.
+
+This paper makes three contributions:
+\begin{enumerate}
+\item We define an early-warning task on public FloodNet data, in which every input to the main models is available by minute five
+or describes the sensor's location.
+\item We measure how much early readings add to the tidal indicator, using models with and without it and intervals that account
+for shared storms and repeated sensors.
+\item We evaluate on later years, with storms kept whole, and reserve 2026 for a single test whose measure and criterion are fixed
+in advance. \todo{confirm once the method is frozen}
+\end{enumerate}
+\todo{one or two sentences on the main 2026 result}

@@ -1,0 +1,22 @@
+statistic,resampled,value,lo,hi
+AUC gain,storms,0.0378,0.0156,0.0759
+Brier change,storms,-0.0089,-0.0173,-0.0022
+Within-type AUC,storms,0.583,0.5311,0.6327
+Tidal AUC,storms,0.5599,0.4947,0.6254
+Non-tidal AUC,storms,0.6629,0.5956,0.8554
+Non-tidal Brier change,storms,-0.016,-0.0431,-0.0057
+AUC gain,sensors,0.0378,-0.0014,0.0759
+Brier change,sensors,-0.0089,-0.0201,0.0015
+Within-type AUC,sensors,0.583,0.4974,0.6709
+Tidal AUC,sensors,0.5599,0.4217,0.6627
+Non-tidal AUC,sensors,0.6629,0.5575,0.7532
+Non-tidal Brier change,sensors,-0.016,-0.0304,-0.0002
+AUC gain,storms and sensors,0.0378,-0.0192,0.1123
+Brier change,storms and sensors,-0.0089,-0.0268,0.0057
+Within-type AUC,storms and sensors,0.583,0.4642,0.7081
+Tidal AUC,storms and sensors,0.5599,0.3903,0.7088
+Non-tidal AUC,storms and sensors,0.6629,0.5127,0.8967
+Non-tidal Brier change,storms and sensors,-0.016,-0.0561,0.0076
+AUC gain,training storms (model refitted),0.0378,0.0037,0.0443
+Brier change,training storms (model refitted),-0.0089,-0.0125,0.0097
+Within-type AUC,training storms (model refitted),0.583,0.552,0.5994

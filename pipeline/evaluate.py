@@ -7,7 +7,7 @@
 preds.csv needs event_no plus one probability column per model (any names). Every eligible event in the
 split must have a forecast. Three reference forecasts that use no water readings are scored alongside.
 """
-import argparse, sys
+import argparse, re, sys
 from pathlib import Path
 
 import numpy as np
@@ -126,12 +126,21 @@ def attach(ev, preds):
     return ev, names
 
 
+def require_freeze(path=build_dataset.ROOT / "configs" / "experiment_config.yaml"):
+    """Refuse to score 2026 until the team has set final.methodology_frozen to true."""
+    text = path.read_text() if path.exists() else ""
+    if not re.search(r"^\s+methodology_frozen:\s*true\b", text, re.M):
+        raise SystemExit("2026 is locked. Freeze the methodology in configs/experiment_config.yaml first.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("preds", type=Path, nargs="+", help="one or more prediction files")
     ap.add_argument("--final", action="store_true", help="score the locked 2026 test split")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
+    if a.final:
+        require_freeze()
     split = "test" if a.final else "val"
     ev, names = load_split(split), []
     for path in a.preds:

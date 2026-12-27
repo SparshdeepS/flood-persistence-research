@@ -1,0 +1,152 @@
+{
+  "selected": "random_forest_water_tidal (existing settings)",
+  "status": "proposal, not frozen",
+  "models": {
+    "random_forest_water": {
+      "model": "random_forest",
+      "inputs": "water",
+      "params": {
+        "max_depth": 2,
+        "min_samples_leaf": 12,
+        "max_features": 0.5493839896049055
+      },
+      "cv_log_loss": 0.47904318384108774,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 25.1
+    },
+    "random_forest_water_tidal": {
+      "model": "random_forest",
+      "inputs": "water_tidal",
+      "params": {
+        "max_depth": 2,
+        "min_samples_leaf": 10,
+        "max_features": 0.901773790637799
+      },
+      "cv_log_loss": 0.41827197032351465,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 29.2
+    },
+    "catboost_water": {
+      "model": "catboost",
+      "inputs": "water",
+      "params": {
+        "iterations": 140,
+        "learning_rate": 0.034020782038028816,
+        "depth": 4,
+        "l2_leaf_reg": 70.43719953152386
+      },
+      "cv_log_loss": 0.48436826247378095,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 15.8
+    },
+    "catboost_water_tidal": {
+      "model": "catboost",
+      "inputs": "water_tidal",
+      "params": {
+        "iterations": 73,
+        "learning_rate": 0.07940682191249275,
+        "depth": 6,
+        "l2_leaf_reg": 58.869654663997885
+      },
+      "cv_log_loss": 0.42131707777028415,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 11.2
+    },
+    "lightgbm_water": {
+      "model": "lightgbm",
+      "inputs": "water",
+      "params": {
+        "n_estimators": 101,
+        "learning_rate": 0.023219189976371984,
+        "num_leaves": 3,
+        "min_child_samples": 17,
+        "subsample": 0.6346822761105981,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.6387090562760656,
+        "reg_lambda": 0.11693582405269563
+      },
+      "cv_log_loss": 0.4804434847253442,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 1.4
+    },
+    "lightgbm_water_tidal": {
+      "model": "lightgbm",
+      "inputs": "water_tidal",
+      "params": {
+        "n_estimators": 83,
+        "learning_rate": 0.23753290561090085,
+        "num_leaves": 2,
+        "min_child_samples": 15,
+        "subsample": 0.5595159735047036,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.9131896323506731,
+        "reg_lambda": 23.001403756566713
+      },
+      "cv_log_loss": 0.4248330964454316,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 1.5
+    },
+    "xgboost_water": {
+      "model": "xgboost",
+      "inputs": "water",
+      "params": {
+        "n_estimators": 86,
+        "learning_rate": 0.019063031606892124,
+        "max_depth": 4,
+        "min_child_weight": 3.6217733448264617,
+        "subsample": 0.6894648761205382,
+        "colsample_bytree": 0.6951576795364903,
+        "reg_lambda": 0.25651966977185375
+      },
+      "cv_log_loss": 0.4792649012792282,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 1.4
+    },
+    "xgboost_water_tidal": {
+      "model": "xgboost",
+      "inputs": "water_tidal",
+      "params": {
+        "n_estimators": 174,
+        "learning_rate": 0.05796551712479535,
+        "max_depth": 2,
+        "min_child_weight": 3.0212626143510914,
+        "subsample": 0.8515589841832155,
+        "colsample_bytree": 0.8363419515584034,
+        "reg_lambda": 16.719743825889076
+      },
+      "cv_log_loss": 0.4208348151941167,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 2.3
+    },
+    "logistic_water": {
+      "model": "logistic",
+      "inputs": "water",
+      "params": {
+        "C": 0.01569881181397748
+      },
+      "cv_log_loss": 0.5091628087158262,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 0.7
+    },
+    "logistic_water_tidal": {
+      "model": "logistic",
+      "inputs": "water_tidal",
+      "params": {
+        "C": 0.07810322983103583
+      },
+      "cv_log_loss": 0.4529183620175519,
+      "trials": 40,
+      "sampler_seed": 20261226,
+      "seconds": 0.8
+    }
+  }
+}
