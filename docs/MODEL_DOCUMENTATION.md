@@ -41,7 +41,7 @@ All models were trained on the 688 eligible 2020-2024 events. Readings are those
 
 - Optuna 5.0.0, TPE sampler, sampler seed 20261226, 40 trials per model, one model seed (0) during tuning.
 - Objective: log loss pooled over validation folds 1-4 (`tuning_fold`), training events only.
-- Inputs: 21 water features. No tuning was done with tidal inputs, and none was repeated after the merge.
+- Inputs: 21 water features. The final round (section 5b) later tuned both input sets on the final split.
 - Every trial is in `results/tuning_trials.csv`; selected values are in `configs/tuned_params.json`.
 
 | Model | Parameter | Search space | Selected |
@@ -110,6 +110,29 @@ Pooled log loss on `cv_fold` 1-4 (lower is better):
 
 The rule is lowest training log loss. Among these matched variants it gives `random_forest_water_tidal`.
 
+The final tuning round below uses the same folds and confirms this choice.
+
+## 5b. Final tuning round
+
+Followed `docs/TUNING_PLAN.md`, which was pushed (commit `1da846f`) before the round ran. Every model was tuned again on `cv_fold`, separately for each input set.
+
+| Model | Water only | Water + tidal_sensor |
+|---|---|---|
+| Logistic, retuned | 0.5092 | 0.4529 |
+| Random Forest, retuned | 0.4781 | 0.4185 |
+| XGBoost, retuned | 0.4794 | 0.4216 |
+| LightGBM, retuned | 0.4813 | 0.4294 |
+| CatBoost, retuned | 0.4852 | 0.4232 |
+| Current proposal, existing settings | - | **0.4181** |
+| tidal_only | - | 0.4552 |
+
+**Result: the current proposal, `random_forest_water_tidal` with its existing settings, won and is unchanged.** Its predictions are the column of that name in `predictions_2025_main.csv`. The margin over the retuned Random Forest is only 0.0004, and over XGBoost 0.0035, so the top models are practically tied.
+
+It beats `tidal_only` in three of the four folds, but not in fold 3 (0.641 against 0.637). Fold 3 has the most short floods and the most non-tidal events.
+
+- `results/predictions_2025_retuned.csv`: 2025 probabilities from the ten retuned models, with column names ending in `_retuned`. **Preliminary.** They were not scored in this round.
+- `results/final_tuning_cv.csv`: scores by fold. `results/tuning_trials_final.csv`: all 400 trials. `configs/tuned_params_final.json`: retuned settings.
+
 ## 6. How 2025 has been used
 
 **2025 is not an untouched test set.** Please treat every 2025 score as exploratory.
@@ -144,4 +167,4 @@ The first command creates the environment. The second rebuilds every result exce
     python experiments/export_predictions.py
     python -m pytest tests/test_deliverables.py
 
-For any further tuning: `python experiments/optimize_models.py --protocol final`. It uses `cv_fold` and writes to `configs/tuned_params_final.json`, leaving the current values alone. Tiny numerical differences are possible on other hardware.
+The final tuning round follows `docs/TUNING_PLAN.md`: `python experiments/final_tuning.py`. It uses `cv_fold` and writes to separate files. Tiny numerical differences are possible on other hardware.

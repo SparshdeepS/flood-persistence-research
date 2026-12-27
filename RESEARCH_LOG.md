@@ -32,6 +32,10 @@ Event IDs, labels, eligibility, reading counts, last depths and both pilot model
 
 Merged the coauthor's draft and checked `paper/sections/methods.tex` against code and results. All counts and percentages were correct. Corrected: the tidal flag was called known before any flood; tuning folds; the 2026 exposure statement; how station rainfall is combined; the interval description; and the blanket claim that nothing after 300 s is used, which is untrue of the 10 and 15 min window experiments. Added predictors, models, tuning and sensitivity analyses. `paper/draft.pdf` predates these edits and must be rebuilt.
 
+### Final tuning round (2026-12-26)
+
+Plan pushed first (`docs/TUNING_PLAN.md`), then 400 trials on 2020-2024 folds only. No 2025 score was computed. The existing Random Forest with water + tidal_sensor kept first place (log loss 0.4181; retuned Random Forest 0.4185, XGBoost 0.4216, tidal_only 0.4552). **Retuning brought no improvement to the best model.** The proposal is unchanged and not frozen. Details: `docs/MODEL_DOCUMENTATION.md`, section 5b.
+
 ## 1. Pilot reproduction (2026-12-26)
 
 `reproduce.py` returned every published figure and matched all 1,204 saved scores within 1e-9. The new pipeline independently rebuilds the same events, labels and both models' scores (tolerance 1e-5, tested).
@@ -218,6 +222,7 @@ To check individual forecasts with the coauthor's evaluator:
 | predictions_2025_main.csv | tidal_only and 7 matched pairs with and without tidal_sensor, one row per 2025 event |
 | predictions_2025_all_models.csv | Every 5-minute model that covers all events |
 | predictions_2025_specialists.csv | Models trained on one sensor type, blank for the other |
+| predictions_2025_retuned.csv | The ten models of the final tuning round. Preliminary, not scored by us |
 | cv_folds.csv | Exact fold of every training event |
 | predictions_2025_ablation.csv | Feature-set variants (`model__feature_set`) |
 | predictions_2025_windows.csv | Observation windows, long format |

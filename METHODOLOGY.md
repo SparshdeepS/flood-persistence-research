@@ -59,7 +59,7 @@ Undefined features (for example acceleration with two readings) are missing and 
 
 Constant, depth-only LR, pilot early-history LR, multivariate LR, Random Forest, XGBoost, LightGBM and CatBoost. Tree predictions average 5 seeds. No class weighting, because probability quality is a primary outcome. No CNN or GRU: 3-5 readings per event and 140 negative training events do not support one.
 
-Tuning: Optuna TPE, 40 trials per model, pooled log loss over 4 forward-chaining folds, training data only. Search spaces are in `src/models/`; chosen values in `configs/tuned_params.json`. Tuning used the pilot split and was **not repeated** after the merge or when tidal inputs were added, so those models may be slightly under-tuned. Total tuning time was about 30 s on an Apple M5 (10 cores, 24 GB, CPU only).
+Tuning: Optuna TPE, 40 trials per model, pooled log loss over 4 forward-chaining folds, training data only. Search spaces are in `src/models/`; chosen values in `configs/tuned_params.json`. That tuning used the pilot split and water inputs only. One final round, with rules pushed in advance (`docs/TUNING_PLAN.md`), retuned every model with and without the tidal flag on the final split. The existing Random Forest with water + flag stayed first, so its settings are unchanged. Total tuning time was about 30 s on an Apple M5 (10 cores, 24 GB, CPU only).
 
 **Model selection rule:** lowest training CV log loss. Among water-only models this gives XGBoost (0.478) and Random Forest (0.479), effectively tied. With tidal inputs allowed it gives **Random Forest on water features plus the tidal flag** (0.418, against 0.455 for the flag alone). That is the candidate for the final test. The tidal inputs were proposed after 2025 results were seen, so the idea is not independent of 2025 even though the ranking is.
 
@@ -98,10 +98,32 @@ His `cv_storm_fold` and `cv_sensor_fold` include 2025 events and are not ordered
 
 **2026 lock.** Our loader drops 2026 rows on read. `pipeline/build_dataset.py` computes 2026 targets in memory from the raw file but writes them as blank. `pipeline/evaluate.py --final` has no freeze check, so it must not be run before the freeze; `experiments/final_evaluation.py` does have one.
 
+## Proposed 2026 test (not yet agreed)
+
+Proposed on 26 December 2026, before any 2026 forecast was scored. Both authors support non-tidal sensors as the main claim; the exact test below still needs the coauthor's agreement. **This does not freeze the method or unlock 2026.**
+
+**Main claim.** The first five minutes of water readings carry information about flood persistence at non-tidal sensors, where the tidal flag is constant and cannot rank floods.
+
+| | Test |
+|---|---|
+| Model | `random_forest_water_tidal`, existing settings, trained on the 688 events of 2020-2024, seeds 0-4 |
+| Events | The 684 eligible 2026 floods at non-tidal sensors, 3-reading rule |
+| Primary measure | ROC-AUC within those floods |
+| Interval | 95% percentile, two-way storm x sensor bootstrap, 2,000 draws, seed 20261226 |
+| Supported if | The lower limit is above 0.5 |
+
+**Secondary, reported but not used to decide the main claim:**
+1. Brier score minus `tidal_only` at non-tidal sensors, same interval. A good ranking with poor probabilities would show here.
+2. AUC and Brier score minus `tidal_only` over all 1,526 eligible 2026 floods.
+
+**Rules.** 2026 is run once. The result is reported whether or not it supports the claim. No model, feature, threshold or event rule changes afterward. Anything else computed on 2026 is labeled exploratory.
+
+**Evidence so far is thin.** Within non-tidal floods the model's AUC is 0.577 on the training folds (64 floods) and 0.663 [0.519, 0.894] on 2025 (166 floods, 82 of them from one storm). The claim was chosen after seeing 2025, so 2025 cannot confirm it. The coauthor has also seen that about 40% of 2026 non-tidal floods persisted; that does not reveal how well the model ranks them.
+
 ## Decisions needed before freezing
 
 1. Confirm with FloodNet how and when the tidal flag is assigned.
 2. Final model: proposed Random Forest, water + tidal flag. `final_evaluation.py` scores it beside the flag, site history, both pilot models and the water-only version.
-3. Primary claim: overall gain over the flag, or skill at non-tidal sensors. Choose one before opening 2026.
+3. Primary claim: skill at non-tidal sensors, favored by both authors. Agree on the exact test above.
 4. Eligibility rule: 3 readings (pilot) or 1 reading (more coverage).
-5. Train on 2020-2024 or 2020-2025.
+5. Training years: 2020-2024 proposed, because that is the model both authors have checked.
