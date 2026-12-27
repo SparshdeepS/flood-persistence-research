@@ -24,7 +24,7 @@ Duration is used only to confirm the event is still active and to define the lab
 | 2026 outcomes | Rows are dropped on load. `final_evaluation.py` refuses to run until the config is frozen |
 | Device shortcuts | Sampling features are excluded from the primary set (see below) |
 
-**Prior exposure to 2026.** The coauthor's data card separately discloses 2026 persistence rates by sensor type seen before the lock. No forecast has been scored on 2026 by either of us. Some 2026 examples were inspected during the original exploratory analysis (events 1353 and 1673 are used as illustrations in README.txt). This audit also printed 2026 yearly aggregates before the lock existed: 1,921 events, 287 sensors, median duration 90 min, 59.2% over 65 min across all events, eligible or not. No 2026 predictions or feature-outcome relationships were computed. The paper should disclose both.
+**Prior exposure to 2026.** The coauthor's data card separately discloses 2026 persistence rates by sensor type seen before the lock. Those rates (77% tidal, 40% non-tidal) partly reveal how the tidal flag will do on 2026, so that baseline is not fully blind. No forecast has been scored on 2026 by either of us. Some 2026 examples were inspected during the original exploratory analysis (events 1353 and 1673 are used as illustrations in README.txt). This audit also printed 2026 yearly aggregates before the lock existed: 1,921 events, 287 sensors, median duration 90 min, 59.2% over 65 min across all events, eligible or not. No 2026 predictions or feature-outcome relationships were computed. The paper should disclose both.
 
 ## Features
 

@@ -28,6 +28,10 @@ All results train on 2020-2024 and evaluate on 2025, and are **exploratory**. 20
 
 Event IDs, labels, eligibility, reading counts, last depths and both pilot models' scores agree. Our earlier site-history follow-up is replaced by his reference forecast; its conclusion is revised in section 10.
 
+### Paper draft check (2026-12-26)
+
+Merged the coauthor's draft and checked `paper/sections/methods.tex` against code and results. All counts and percentages were correct. Corrected: the tidal flag was called known before any flood; tuning folds; the 2026 exposure statement; how station rainfall is combined; the interval description; and the blanket claim that nothing after 300 s is used, which is untrue of the 10 and 15 min window experiments. Added predictors, models, tuning and sensitivity analyses. `paper/draft.pdf` predates these edits and must be rebuilt.
+
 ## 1. Pilot reproduction (2026-12-26)
 
 `reproduce.py` returned every published figure and matched all 1,204 saved scores within 1e-9. The new pipeline independently rebuilds the same events, labels and both models' scores (tolerance 1e-5, tested).
