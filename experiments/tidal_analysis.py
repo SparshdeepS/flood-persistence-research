@@ -72,6 +72,8 @@ def main():
                      "water_context": j(W, ctx), "water_flag_context": j(W, flag, ctx),
                      "water_flag_history": j(W, flag, hist)}.items():
             specs[f"{m}_{k}"] = (m, F, tuned[m], tr)
+    for m in ("lightgbm", "catboost"):                  # matched pair only
+        specs[f"{m}_water"], specs[f"{m}_water_flag"] = (m, W, tuned[m], tr), (m, j(W, flag), tuned[m], tr)
     tidal = meta.tidal_sensor.to_numpy() == 1
     for t, sel in (("tidal", tidal), ("nontidal", ~tidal)):
         a = tr[sel[tr]]
