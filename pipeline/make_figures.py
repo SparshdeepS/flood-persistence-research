@@ -81,19 +81,23 @@ def durations(e):
 
 def scoreboard():
     t = pd.read_csv(b.ROOT / "results" / "val_metrics.csv")
-    models = [("pilot_depth_only", "Pilot: depth only", OTHER), ("pilot_early_history", "Pilot: early history", OTHER),
-              ("ref_tidal_flag", "Reference: tidal flag only", TIDAL), ("ref_sensor_history", "Reference: sensor history", TIDAL)]
-    fig, axes = plt.subplots(1, 3, figsize=(11, 2.9), sharey=True)
+    names = {"pilot_depth_only": "Pilot: depth only", "pilot_early_history": "Pilot: early history",
+             "ref_tidal_flag": "Reference: tidal flag only", "ref_sensor_history": "Reference: sensor history"}
+    refs = ["ref_tidal_flag", "ref_sensor_history"]
+    order = [m for m in t.model.unique() if not m.startswith("ref_")] + refs
+    models = [(m, names.get(m, m), TIDAL if m in refs else OTHER) for m in order]
+    k = len(models)
+    fig, axes = plt.subplots(1, 3, figsize=(11, 1.3 + .4 * k), sharey=True)
     for ax, st in zip(axes, ["all", "tidal sensors", "non-tidal sensors"]):
         q = t[t.stratum == st].set_index("model")
         for i, (m, _, c) in enumerate(models[::-1]):
             r = q.loc[m]
             ax.plot([r.brier_lo, r.brier_hi], [i, i], c=c, lw=2); ax.plot(r.brier, i, "o", c=c, ms=8, mec="white")
             ax.annotate(f"{r.brier:.3f}", (r.brier, i), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=8.5)
-        ax.set_title(f"{st.capitalize()} (n={int(q.n.iloc[0])})", fontsize=10); ax.set_ylim(-.5, 3.7)
-        ax.grid(axis="x", c=GRID, lw=.7); ax.set_xlim(.12, .5); ax.set_xlabel("Brier score (lower is better)")
-    axes[0].set_yticks(range(4), [x[1] for x in models[::-1]])
-    fig.suptitle("On 2025 floods, the tidal flag alone beats both pilot models overall", x=.01, ha="left", weight="bold", y=1.04)
+        ax.set_title(f"{st.capitalize()} (n={int(q.n.iloc[0])})", fontsize=10); ax.set_ylim(-.5, k - .3)
+        ax.grid(axis="x", c=GRID, lw=.7); ax.set_xlim(t.brier_lo.min() - .03, t.brier_hi.max() + .03); ax.set_xlabel("Brier score (lower is better)")
+    axes[0].set_yticks(range(k), [x[1] for x in models[::-1]])
+    fig.suptitle("Forecast error on 2025 floods, with 95% storm-bootstrap intervals", x=.01, ha="left", weight="bold", y=1.04)
     fig.tight_layout(); save(fig, "validation_scoreboard")
 
 

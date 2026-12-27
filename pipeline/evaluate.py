@@ -1,7 +1,7 @@
 """Score forecasts of P(duration > 65 min) with storm-clustered uncertainty.
 
     python pipeline/evaluate.py preds.csv                 # 2025 validation events
-    python pipeline/evaluate.py preds.csv --out results/  # also save tables
+    python pipeline/evaluate.py a.csv b.csv --out results # several files, and save tables
     python pipeline/evaluate.py preds.csv --final         # 2026 test events, once, after models are frozen
 
 preds.csv needs event_no plus one probability column per model (any names). Every eligible event in the
@@ -128,12 +128,15 @@ def attach(ev, preds):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("preds", type=Path)
+    ap.add_argument("preds", type=Path, nargs="+", help="one or more prediction files")
     ap.add_argument("--final", action="store_true", help="score the locked 2026 test split")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
     split = "test" if a.final else "val"
-    ev, names = attach(load_split(split), pd.read_csv(a.preds))
+    ev, names = load_split(split), []
+    for path in a.preds:
+        ev, new = attach(ev, pd.read_csv(path))
+        names += new
     table, diffs = score(ev, REFS + names)
     pd.set_option("display.width", 220, "display.max_columns", 30)
     print(f"Split: {split}\n{table.round(3).to_string(index=False)}\n\nDifference from reference "

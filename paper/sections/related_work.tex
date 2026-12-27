@@ -1,0 +1,32 @@
+\section{Related Work}
+\subsection{Street-level flood sensing}
+FloodNet measures street flooding in New York City with low-cost ultrasonic sensors that report about once per minute
+\cite{mydlarz2024}. The network records both rain-driven and tidal floods, and its designers aim to release data within
+5 to 10 minutes of a flood starting. They also report that weak radio signal causes lost readings: among 21 sensors studied
+over six months, six delivered only 35\% to 46\% of their expected data. Land-based sensors have likewise been used to
+measure how often coastal streets flood \cite{hino2025}. OTTER-NYC combines FloodNet depths with rainfall, terrain, and
+catch-basin data to support flood-depth forecasting \cite{jin2026}. \todo{read OTTER-NYC in full; state its input window,
+horizons, and splits, and check whether it analyzes duration}
+
+\subsection{Predicting flood depth and extent}
+Most data-driven work predicts how deep or how widespread flooding will be. Recurrent and convolutional networks have
+forecast waterlogging depth from recent rainfall and depth at monitored roads \cite{yao2023,wang2025}. Random forests have
+emulated a physics-based model of street flooding in Norfolk, Virginia \cite{zahura2020}. At network scale, a contagion
+model described the spread and recession of flooding on Houston-area roads during Hurricane Harvey \cite{fan2020}. These
+studies do not ask whether a flood that has just begun at one location will persist.
+
+\subsection{Predicting duration}
+Zhang et al. used a long short-term memory network to map flood duration across the Yangtze River Delta on a 1~km grid
+\cite{zhang2025}. That regional product serves planning, not decisions during an event. The closest analogue to our task
+comes from transportation: Kalair and Connaughton updated predictions of traffic-incident duration as sensor data arrived,
+and found that time-series features strongly influenced predictions at 5- and 60-minute horizons \cite{kalair2021}. We ask a
+similar question of street floods, using only the first five minutes.
+
+\subsection{Evaluation under dependence}
+Floods recorded in one storm, or by one sensor, are not independent. Random cross-validation on such structured data can
+seriously underestimate prediction error \cite{roberts2017}, and leakage between training and test data has affected
+published results in many fields \cite{kapoor2023}. We therefore split by time, keep storms whole, and report performance
+separately for sensors absent from training.
+
+To our knowledge, no published study has predicted from the first five minutes of street-sensor readings whether a flood
+will persist.
