@@ -6,6 +6,7 @@
 - **Partly read:** Yao, Wang, Zhang, Fan, Kalair (about the first half of each, or more).
 - **Main passages read:** OTTER-NYC (the July 2026 [preprint](https://doi.org/10.21203/rs.3.rs-10224398/v1), not the final
   journal version) and Hino (published version, through [Europe PMC](https://europepmc.org/articles/PMC12129808)).
+- **Partly read:** Haghpanah (arXiv preprint; no journal version found) and Panakkal (author copy, not the journal PDF).
 - **Abstract only:** Zahura, Roberts.
 - **Not read:** Kapoor.
 
@@ -22,6 +23,8 @@ The paper's version is `paper/sections/related_work.tex`.
 | Zahura et al. 2020, *Water Resources Research*, [Surrogate models](https://doi.org/10.1029/2019WR027038) | Random forest imitating a physics model of street flooding in Norfolk, Virginia | Trained on simulated depths, not sensor readings |
 | Hino et al. 2025, *Communications Earth & Environment*, [Land-based sensors](https://doi.org/10.1038/s43247-025-02326-w) | Land sensors at three North Carolina sites. Floods generally lasted longer than tide-gauge exceedances | Shows why street sensors are needed for duration. Measures duration but does not forecast it |
 | Kalair and Connaughton 2021, *Frontiers in Future Transportation*, [Incident durations](https://doi.org/10.3389/ffutr.2021.669015) | Updates traffic-incident duration predictions as sensor data arrives | Same type of question in another field |
+| Haghpanah 2018, [arXiv preprint](https://arxiv.org/abs/1802.01042) | Simulates a flooded Italian motorway. Floods under 1.5 h needed no alternative routes | Shows why duration matters for detours. Does not predict duration |
+| Panakkal et al. 2023, *Natural Hazards Review*, [Interviews](https://doi.org/10.1061/NHREFO.NHENG-1753) | Asks people involved in Houston flood response what information they need, including closures on minor roads | Shows the need for street-level information. We found no mention of flood duration |
 | Roberts et al. 2017, [Ecography](https://doi.org/10.1111/ecog.02881); Kapoor and Narayanan 2023, [Patterns](https://doi.org/10.1016/j.patter.2023.100804) | Dependence and leakage in model evaluation | Justify our splits |
 
 ## The rain filter

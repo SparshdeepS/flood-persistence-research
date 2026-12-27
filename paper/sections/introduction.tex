@@ -1,7 +1,9 @@
 \section{Introduction}
 When water starts to collect on a street, the people who must respond need to know how long it will stay. A flood that drains
-within minutes and one that blocks a road for hours can look the same at first, but they call for different decisions about
-closures, detours, and crews. \todo{cite a source on how agencies use flood duration}
+within minutes and one that blocks a road for hours can look the same at first, but they may call for different decisions about
+closures, detours, and crews. In a simulation of a flooded Italian motorway, opening alternative routes was unnecessary for floods
+shorter than 1.5~h, and longer floods needed more of them \cite{haghpanah2018}. Interviews about flood response in Houston also
+found demand for closure information on minor roads, not only on freeways \cite{panakkal2023}.
 
 Street sensors make it possible to ask this question early. FloodNet records water depth on New York City streets about once per
 minute and aims to release data within 5 to 10~minutes of a flood starting \cite{mydlarz2024}. A forecast made at minute five
@@ -23,4 +25,5 @@ for shared storms and repeated sensors.
 \item We evaluate on later years, with storms kept whole, and reserve 2026 for a single test whose measure and criterion are fixed
 in advance.
 \end{enumerate}
-\todo{one or two sentences on the main 2026 result}
+The 2026 test did not support our main claim. At non-tidal sensors, where the indicator cannot help, the model ranked floods no better
+than chance (AUC 0.498, 95\% interval 0.363 to 0.638).
