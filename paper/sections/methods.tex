@@ -1,66 +1,22 @@
 \section{Methods}
-\subsection{Data}
-We used the public FloodNet event dataset \cite{floodnetevents}, downloaded on December 26, 2026. It contains 3,829 floods
-at 325 sensors that began between November 2020 and November 2026. FloodNet defines an event as a series of depths above
-10~mm, and a team member reviews each published event. Every record includes a depth profile with elapsed times. We joined
-sensor locations and the city's indicator of tidal influence \cite{floodnetsensors}, matching all 325 sensors. Hourly water
-levels came from the National Oceanic and Atmospheric Administration gauge at the Battery \cite{noaa}, relative to mean higher
-high water (MHHW). Hourly rainfall at Central Park, LaGuardia, and John F.\ Kennedy airports came from the Iowa
-Environmental Mesonet \cite{iem}.
+\subsection{Data and eligibility}
+We used the December 26, 2026 snapshot of the public FloodNet events dataset \cite{floodnetevents}. The 3,829 reviewed events began between November 2020 and November 2026 at 325 New York City sensors. FloodNet defines an event by a series of depth measurements above 10~mm. We matched all 325 sensors to the city's deployment metadata \cite{floodnetsensors}. Figure~\ref{fig:map} shows the network represented in the development period.
 
-\subsection{Quality control}
-We flagged anomalies but did not delete or repair any event. Flags cover an impossible onset time (1 event), repeated
-timestamps (1), a reported peak that differs from the profile by more than 0.02~in (54), a nonzero first reading (119), a
-start before the listed installation date (2), a duration over 72~h (1), and overlap with the previous event at the same sensor
-(13). We also flagged 72 events that began within 10~min of the previous event's end, or before it ended, because these may
-continue one flood. Of these, 68 occurred in 2026, which suggests that event segmentation changed. As a sensitivity analysis,
-we joined such events and recomputed the outcome, first keeping each restart as its own event and then removing it.
-
-\subsection{Prediction task}
-At five minutes after onset, we predict whether a flood will last beyond minute 65. For event $i$ with recorded duration $D_i$
-in minutes,
+We used recorded onset as time zero. For duration $D_i$ in minutes, the binary outcome was
 \begin{equation}
-y_i = \mathbf{1}[D_i > 65].
+y_i=\mathbf{1}\{D_i>65\}.
 \end{equation}
-Eligible events lasted longer than 5~min and had at least three readings, all positive, in the interval $(0, 300]$~s, with
-the last at 235~s or later. Of 3,829 events, 2,731 qualified. In the main analysis, no reading after 300~s is available to a
-model. Section~\ref{sec:sensitivity} describes the experiments that vary the window and the eligibility rule.
+We required $D_i>5$ and at least three readings in $(0,300]$~s. Depths in the window had to be positive, timestamps strictly increasing, and the last reading at or after 235~s. We excluded the time-zero sample. The main model used no reading after 300~s. We treated the event as known to be active at the decision time. The archive does not establish when a live system would have recognized its onset or received its readings.
 
-This rule favors sensors with reliable transmission. It removed 44\% of events in the training period, 24\% in the validation
-period, and 21\% in the test period. In the training period, the median reading interval was 127~s for removed events and 63~s
-for eligible ones. Among events before 2026 that lasted longer than 5~min, 85\% of removed events persisted, compared with
-73\% of eligible events. The loss was concentrated: one tidal sensor that reports about every three minutes contributed 322 of
-the 538 events removed from the training period, and without it 24\% of training-period events would have been removed. Our
-results therefore apply to floods at sensors that report often enough, not to all floods.
+\subsection{Quality control and temporal splits}
+We retained the original profiles and flagged anomalous records. These included one implausible onset field, one profile with non-increasing times, 54 reported peaks differing from the profile maximum by more than 0.02~in, 119 nonzero initial depths, two onsets before installation, one duration over 72~h, and 13 overlaps at the same sensor. Flags could coincide.
 
-\subsection{Tidal and rain-driven floods}
-We treat tidal influence in two ways. The city's indicator has one value for each sensor and describes its location, so we
-allow it as a predictor. Its documentation defines it by whether the water levels recorded at the sensor are affected by tides,
-and gives no date of assignment. The metadata table was created in December 2025, so we cannot confirm that every value was set
-before the 2025 floods. It does not appear to be derived from recorded floods alone: 11 of the 67 tidally influenced sensors
-have no event in the dataset. We treat the unknown assignment date as a limitation.
+We assigned events to splits by UTC onset year (Table~\ref{tab:splits}). A new storm group began after more than six hours without an active recorded event anywhere in the city. No group crossed a split. These groups approximate shared exposure to weather, without asserting that each group corresponds to one meteorological storm.
 
-Separately, we labeled the likely cause of each event for descriptive analysis only. At tidally influenced sensors, an event had high tide if the Battery level reached MHHW between 1~h before and 3~h after the onset hour. An event was
-wet if hourly rainfall, taking the wettest of the three stations in each hour, totaled at least 0.05~in from 3~h before to 1~h
-after the onset hour. We
-labeled events as tidal (high tide only), compound (both), rain (wet only), or undetermined. These labels use information from
-after minute five, so they are never predictors. One tide gauge and three weather stations cannot resolve local conditions, and
-we had no ground truth against which to validate the labels.
-
-\subsection{Data splits}
-We split events by year (Table~\ref{tab:splits}). Events through 2024 form the training set, 2025 the validation set, and
-January through November 2026 the test set. We used 2025 for validation because pilot results had already been reported on it.
-We grouped events into storms by starting a new group whenever more than 6~h passed with no recorded flood anywhere in the city.
-No storm crosses a split. Tuning used only training events, in four forward-chaining folds that also keep storms whole (Section~\ref{sec:models}).
-
-We reserved the 2026 set for a single evaluation of the final model. Before it was reserved, we saw 2026 persistence rates,
-overall and by sensor type, along with the median duration, the outcomes of two individual events, and the number of outcomes
-that change when restarted floods are joined. The rates by
-sensor type partly reveal how the tidal indicator would perform on the test set. We fixed the model, the main test, and its criterion before any
-forecast was scored on 2026, and before any relationship between water readings and outcomes in that year was summarized.
+We used 2025 for exploration because the pilot had already reported scores for that year. Before reserving 2026, we had seen summary persistence rates overall and by sensor type, median duration, two example outcomes, and the number of outcomes affected by merging restarts. The group rates gave partial information about the indicator baseline. We fixed the model, primary test, and decision criterion before scoring 2026 forecasts. We did not use 2025 or 2026 events to fit the final model.
 
 \begin{table}[t]
-\caption{Eligible events in each split}
+\caption{Events by onset year (UTC). Rows below the first describe eligible events only.}
 \label{tab:splits}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -69,10 +25,12 @@ forecast was scored on 2026, and before any relationship between water readings 
  & Train & Validation & Test \\
  & to 2024 & 2025 & 2026 \\
 \midrule
-Events & 688 & 517 & 1,526 \\
+All recorded events & 1,226 & 682 & 1,921 \\
+Eligible events & 688 & 517 & 1,526 \\
 Storm groups & 240 & 141 & 174 \\
 Sensors & 62 & 127 & 265 \\
 At tidal sensors & 597 & 351 & 842 \\
+At non-tidal sensors & 91 & 166 & 684 \\
 At sensors not in training & 0 & 157 & 936 \\
 Lasting over 65 min & 79.7\% & 63.6\% & 58.4\% \\
 \bottomrule
@@ -86,78 +44,52 @@ Lasting over 65 min & 79.7\% & 63.6\% & 58.4\% \\
 \label{fig:map}
 \end{figure}
 
+\subsection{Tidal influence and rainfall}
+The city classifies each sensor by whether tides influence its measurements. We call the two groups tidal and non-tidal. This classification describes a site and does not identify the cause of a particular flood. The metadata table was created in December 2025. It lacks assignment dates, so we cannot verify that the recorded designation was available at each onset. Comparisons using it are retrospective.
+
+For exploratory analyses we obtained hourly water levels at The Battery relative to mean higher high water \cite{noaa} and precipitation at Central Park, LaGuardia Airport, and John F.\ Kennedy International Airport \cite{iem}. For each hour we took the maximum reported precipitation across the three stations. To approximate the OTTER-NYC rainfall screen, we examined the hour containing each event's first maximum depth and the preceding three hourly bins. Our proxy differs from the original five-station interpolation and may include rain after the peak. This comparison did not determine model eligibility. We excluded full-event peak times and retrospective cause labels from the predictors.
+
 \subsection{Predictors and models}
 \label{sec:models}
-Let $(t_j, d_j)$, $j=1,\dots,n$, be the elapsed times in minutes and depths in inches of the readings in the window, and let
-$v_j = (d_j - d_{j-1})/(t_j - t_{j-1})$. We computed 21 water features from actual elapsed times: the current depth $d_n$; the
-least-squares slope and the last velocity $v_n$; the last acceleration,
+Let $t_j$ be elapsed time in minutes and $d_j$ depth in inches for reading $j$ in a window of $n$ readings. We calculated 21 water features. Four described the current state and trend. These were the latest depth, the least-squares slope of depth on time, the latest velocity $v_n$, and the latest acceleration $a_n$, where
 \begin{equation}
-a_n = \frac{2\,(v_n - v_{n-1})}{t_n - t_{n-2}};
+v_j=\frac{d_j-d_{j-1}}{t_j-t_{j-1}},\qquad
+a_n=\frac{2(v_n-v_{n-1})}{t_n-t_{n-2}}.
 \end{equation}
-seven summary statistics (first, mean, maximum, and minimum depth, standard deviation, coefficient of variation, and area under
-the depth curve); and ten measures of change (largest rise and fall rates, drainage rate, net, last, and total absolute change,
-number of direction changes, trend consistency, drop from the peak, and relative time of the peak). The peak is the maximum
-within the window, not the final peak of the flood. We left the number and spacing of readings out of the predictors because
-they describe the device: 78\% of training events had four readings in the window, whereas 59\% of 2025 events had five.
+Seven features summarized the profile. We used the first, mean, maximum, and minimum depths, standard deviation, coefficient of variation, and area under the depth curve. Ten more described changes over time. They included maximum rise and fall rates, drainage rate, net change, last change, total absolute change, number of direction changes, trend consistency, drop from peak, and relative time of peak. All peaks used for prediction were confined to the observation window.
 
-We compared these water features alone, with the tidal indicator added, and with three context variables known at onset: the
-Battery water level, its change over the previous hour, and rainfall in the three preceding completed hours. We also tested the
-sensor's own history, using only floods that had ended before the event began.
+We omitted explicit sampling counts and intervals because they reflect device behavior. In the training sample, 78\% of events had four readings in the window, whereas 59\% of 2025 events had five.
 
-The models were logistic regression with an $L_2$ penalty, random forest \cite{breiman2001}, XGBoost \cite{chen2016}, LightGBM
-\cite{ke2017}, and CatBoost \cite{prokhorenkova2018}.
-LightGBM and CatBoost were compared with and without the tidal indicator only. Logistic
-regression used signed logarithms of the features, the square of log current depth, and standardization. Missing values were
-replaced by training medians. All preprocessing was fitted on training events only. Predictions from tree models are averages
-over five random seeds. We did not weight the classes. Two logistic models from our pilot study serve as baselines: one uses
-current depth, and the other adds the slope, variation, and last change of log depth. We did not fit neural networks, because
-each event has three to five readings in most cases and only 140 training events were short.
+Exploratory variants added the hourly tide level at the start of the onset hour, its change from one hour earlier, and rainfall over the three preceding complete hours. We also tested training histories restricted to events that ended before each onset. The selected model used only the 21 water features and the binary site indicator.
 
-We tuned each model with 40 Optuna trials \cite{akiba2019}, minimizing log loss pooled over four forward-chaining folds. Tuning
-used the 687 training events of the pilot split, which ends on December 28, 2024, and water features only. In a
-final round, whose rules we recorded in advance, we tuned every model again with 40 trials on all 688 training events, with and
-without the tidal indicator; no retuned model improved on the best existing one. The selected trees were shallow; the random forest has a maximum depth of two.
-By training-fold log loss, the best of the models that we compared was the random forest with water features and the tidal
-indicator (0.418, against 0.455 for the indicator alone), although
-the leading models were nearly tied. We proposed the tidal inputs after seeing 2025 results.
-We fixed this model as the final one, trained on all 688 training events. Our main claim was that it ranks floods at non-tidal
-sensors better than chance. The criterion was that the lower limit of the 95\% interval for its 2026 AUC there, resampling storms and
-sensors, exceed 0.5.
+We compared $L_2$-penalized logistic regression, random forests \cite{breiman2001}, XGBoost \cite{chen2016}, LightGBM \cite{ke2017}, and CatBoost \cite{prokhorenkova2018}. Logistic regression used signed log transforms, squared log-transformed current depth, and standardization. We fitted preprocessing, including median imputation, within the training data for each fit. We used no class weights. Two logistic baselines used the latest log-transformed depth and its square, with the second also including the slope, standard deviation, and last change of log-transformed depth.
+
+\subsection{Model selection}
+We minimized pooled log loss over four forward validation folds using only training years. The earliest block supplied the initial training data. For each later block, we fitted on all preceding blocks. In the initial search, 40 Optuna trials per model \cite{akiba2019} used water features and the pilot's 687 events through December 28, 2024. The pilot grouped starts separated by at most 12~h. The final training set added a December 30 event and used the six-hour rule described above. No final storm group straddled a fold boundary in either search.
+
+After examining 2025 forecasts we added the tidal indicator as a candidate predictor. We recorded a final tuning plan and ran 40 trials per model for each of the two input sets, with and without the indicator, on all 688 training events. The original random forest settings with the indicator gave the lowest pooled log loss (0.41809 versus 0.41849 after retuning and 0.45518 for the indicator alone). We averaged probabilities from five forests with seeds 0 through 4. Each used 300 trees, maximum depth two, at least 14 observations per leaf, and a feature fraction of 0.82444 per split.
 
 \subsection{Reference forecasts}
-A useful model should improve on what the location alone suggests. We compare against three forecasts estimated from
-training outcomes alone: the overall persistence rate; the rate for tidal or non-tidal sensors; and a sensor-history rate. For
-sensor $s$ with $k_s$ persistent floods among $n_s$ training events, the last is
+We estimated three reference probabilities from training events. These were the overall persistence rate, the rate for each tidal group, and a sensor-specific rate shrunk toward its group rate. For sensor $s$ with $k_s$ persistent events among $n_s$ training events, the last was
 \begin{equation}
-\hat{p}_s = \frac{k_s + 5\,\pi_{g(s)}}{n_s + 5},
+\hat p_s=\frac{k_s+5\,\pi_{g(s)}}{n_s+5},
 \end{equation}
-where $\pi_{g(s)}$ is the training rate for that sensor's tidal group. Sensors with no training events receive the group rate.
+where $\pi_{g(s)}$ is the training persistence rate for its group. A sensor absent from training therefore receives the group rate.
 
-\subsection{Evaluation}
-We report the area under the receiver operating characteristic curve (AUC) for ranking, the Brier score for accuracy of the
-probabilities, and the slope and intercept of a logistic recalibration for calibration. We report each for all events, for tidal
-and non-tidal sensors, and for sensors present in and absent from training. Tidal influence is strongly related to persistence, so
-a pooled AUC can be high even if a model does no more than separate the two sensor types. In 2025, 54\% of the pairs of
-persistent and short floods that determine the AUC compared a tidal with a non-tidal sensor. Within one type the indicator is
-constant and its AUC is exactly 0.5, so results within each type test whether other inputs add information.
+\subsection{Evaluation and uncertainty}
+The area under the receiver operating characteristic curve (AUC) measures how often a persistent flood receives a higher score than a shorter flood, counting ties as half. In 2025, 54\% of positive--negative pairs spanned different sensor types. Within either group, the indicator assigns one probability and has AUC 0.5. We also assessed the Brier score, the mean squared error of predicted probabilities, for which lower values are better.
 
-We computed 95\% percentile intervals from 2,000 bootstrap samples that resample whole storms. Differences between models and
-reference forecasts use the same samples. Storm intervals do not account for repeated observations of a sensor across storms. For
-the analyses by sensor type and by eligibility rule, we therefore also resampled storms and sensors independently and weighted
-each event by the product of its two counts \cite{owen2007}. These two-way intervals are generally wider, and we base our main
-conclusions on them. As a separate check on the proposed model, we resampled training storms and refitted it 200 times.
-Otherwise, intervals do not reflect uncertainty from fitting the models. None is adjusted for multiple comparisons.
+The primary test concerned the selected forest's AUC at non-tidal sensors in 2026. We required the lower limit of its 95\% interval to exceed 0.5. Prespecified secondary measures were differences from the indicator in non-tidal Brier score and in pooled AUC and Brier score. Other comparisons were exploratory.
+
+For comparison, we first resampled entire storm groups in 2025. For the main analyses, we independently resampled storm groups and sensors with replacement. Each event received the product of its two multiplicities \cite{owen2007}. We used the 2.5th and 97.5th percentiles of 2,000 draws, pairing models within draws. The primary seed was 20261226. We omitted draws with only one outcome class when computing AUC intervals. These intervals condition on the fitted models and do not adjust for multiple comparisons.
 
 \subsection{Sensitivity analyses}
 \label{sec:sensitivity}
-We repeated the analysis with observation windows of 1, 3, 5, 10, and 15~min, both on all events eligible at each window and on
-the 940 training and validation events eligible at every window. Because many sensors report every 61 to 64~s, each window
-was extended by 7\%. We also required one, two, or three readings, with and without the condition on the last reading, and
-report coverage: the share of floods still active at minute five that receive a forecast. Missing early readings were never
-reconstructed from later ones. To score all active floods, we gave ineligible events the training rate for their sensor type.
-Finally, we retrained models on one sensor type at a time and removed the largest storms and busiest sensors in turn.
+We flagged 72 events starting less than 10~min after the preceding event at the same sensor ended, including overlaps. Of these, 68 occurred in 2026. We extended durations through linked events and recalculated labels from each original onset. We then excluded restarts as separate observations. Both checks used the original predictions.
+
+For 2025 we refitted models as we varied the minimum reading count from one to three, with and without the last-reading requirement. Coverage was the proportion of events active at minute five that qualified. We never filled early gaps using later observations.
+
+A separate water-only analysis compared nominal windows of 1, 3, 5, 10, and 15~min on events eligible at all five windows. To accommodate sampling intervals slightly above one minute, the cutoffs were 107\% of each nominal window, with a minimum last-reading time of 78\% and minimum counts of one, two, three, three, and three. The five-minute comparison thus allowed 321~s, unlike the strict 300~s in the main study. We increased the allowance from 5\% during exploration because the shorter cutoff excluded sensors on a 64~s cycle. We held the outcome at $D_i>65$ and used paired, storm-only bootstrap intervals for these window comparisons.
 
 \subsection{Reproducibility}
-The code verifies a checksum of the event file and regenerates the results and figures. Automated tests check that storms do not cross
-splits, that changing readings after minute five leaves the five-minute features unchanged, and that test outcomes are withheld from the modeling table.
-\todo{repository link, if it will be public}
+The analysis code checks the source file's checksum. The project archive records event identifiers, fold assignments, model settings, and predictions. Commit \texttt{6ba34ce} records the test plan and \texttt{4e823bc} records the frozen evaluation. A subsequent independent check used a different bootstrap seed. We report the original intervals for the primary and secondary analyses.

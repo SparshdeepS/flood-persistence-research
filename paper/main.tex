@@ -2,11 +2,9 @@
 \usepackage{amsmath,booktabs,graphicx,xcolor,cite}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../figures/}}
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \begin{document}
-\title{The First Five Minutes: Early Prediction of Urban Flood Persistence Using Machine Learning}
-\author{\IEEEauthorblockN{Rastin Hosseini and Sparshdeep Singh}
-\IEEEauthorblockA{\todo{affiliation}}}
+\title{Can the First Five Minutes of Street Flooding Predict Whether Water Will Remain an Hour Later?}
+\author{\IEEEauthorblockN{Rastin Hosseini and Sparshdeep Singh}}
 \maketitle
 \begin{abstract}
 \input{sections/abstract}
@@ -17,7 +15,8 @@
 \input{sections/results}
 \input{sections/conclusions}
 \section*{Acknowledgment}
-\todo{data credit, and a statement of how AI tools were used}
+We thank FloodNet and the City of New York for the street-flood observations and sensor metadata, and NOAA and the Iowa Environmental Mesonet for the environmental records. We used Claude Code and OpenAI Codex to assist with programming, analysis, literature searches, drafting, and editing. The authors are responsible for the methods and interpretation.
+\IEEEtriggeratref{16}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 \end{document}

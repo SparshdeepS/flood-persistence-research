@@ -1,29 +1,8 @@
 \section{Introduction}
-When water starts to collect on a street, the people who must respond need to know how long it will stay. A flood that drains
-within minutes and one that blocks a road for hours can look the same at first, but they may call for different decisions about
-closures, detours, and crews. In a simulation of a flooded Italian motorway, opening alternative routes was unnecessary for floods
-shorter than 1.5~h, and longer floods needed more of them \cite{haghpanah2018}. Interviews about flood response in Houston also
-found demand for closure information on minor roads, not only on freeways \cite{panakkal2023}.
+A street that drains in ten minutes and one that stays flooded for hours may look similar when water first appears. The distinction matters for road closures, detours, and crew assignments. A simulation of flooding on Italy's A1 motorway found no need for alternative routes when disruptions lasted less than 1.5~h \cite{haghpanah2018}. In Houston, interviews with flood response organizations identified gaps in information about flooding on minor roads \cite{panakkal2023}.
 
-Street sensors make it possible to ask this question early. FloodNet records water depth on New York City streets about once per
-minute and aims to release data within 5 to 10~minutes of a flood starting \cite{mydlarz2024}. A forecast made at minute five
-could therefore arrive with the first data. Existing work on street flooding mostly predicts how deep or how widespread the water
-will be, and the closest dataset to ours predicts maximum depth from an hour of observations \cite{jin2026}.
+New York City's FloodNet measures street-level water depth about once per minute \cite{mydlarz2024}. Could the first few readings help predict how long a flood will last? We consider a specific decision point. Five minutes after recorded onset, for a flood still underway, we ask whether its recorded duration will exceed 65~min. This endpoint gives a one-hour forecast horizon. It describes the presence of water at a sensor, not whether a road is passable.
 
-We ask whether the first five minutes of depth readings can show that a flood will persist, which we define as lasting beyond
-minute~65. The question is harder than it first appears, because location already says a great deal. In our training data, 86\% of
-floods at tidally influenced sensors persisted, compared with 38\% at other sensors. A model can therefore score well by
-recognizing tidal sites without learning anything from the water. We separate the two by comparing every model with a forecast that
-uses only the sensor's tidal indicator, and by measuring performance within each type of sensor.
+Location complicates the interpretation of a successful forecast. In our training sample, 513 of 597 events (86\%) at sensors classified as tidally influenced persisted beyond minute~65. At other sensors, 35 of 91 events (38\%) did so. A model that distinguishes these two groups can rank persistent events above shorter ones even when it cannot distinguish events within either group.
 
-This paper makes three contributions:
-\begin{enumerate}
-\item We define an early-warning task on public FloodNet data, in which every input to the main models is available by minute five
-or describes the sensor's location.
-\item We measure how much early readings add to the tidal indicator, using models with and without it and intervals that account
-for shared storms and repeated sensors.
-\item We evaluate on later years, with storms kept whole, and reserve 2026 for a single test whose measure and criterion are fixed
-in advance.
-\end{enumerate}
-The 2026 test did not support our main claim. At non-tidal sensors, where the indicator cannot help, the model ranked floods no better
-than chance (AUC 0.498, 95\% interval 0.363 to 0.638).
+We therefore compared a model using early water measurements and the tidal indicator with forecasts using the indicator alone, sensor history, or water measurements alone. We examined performance both across and within sensor types, allowing for observations shared by storm and by sensor. An exploratory result in 2025 motivated a test at non-tidal sensors in 2026. The model's ranking performance there fell from an AUC of 0.663 to 0.498, even as its pooled AUC remained near 0.73.
