@@ -1,35 +1,31 @@
 \section{Results}
 \label{sec:results}
-Intervals in this section are 95\% and resample storms and sensors together. Results for 2025 are exploratory, because they
-informed some of our choices. The 2026 results come from one evaluation of the frozen model.
+\subsection{Coverage and exclusions}
+Of 3,829 events, 2,731 met the five-minute rule. It excluded 44\% of training events, 24\% of validation events, and 21\% of test events. The median sampling interval in training was 127~s for excluded events and 63~s for eligible ones. The Beach 84th Street sensor in Queens accounted for 322 of 538 training exclusions. Excluding this sensor from the calculation would reduce the exclusion rate to 216 of 894 (24\%).
 
-\subsection{Exploratory results on 2025}
-Location was a strong predictor. The tidal indicator alone reached an AUC of 0.695, above both the pilot model
-(0.619) and the random forest given only water readings (0.643). Adding the indicator to
-the forest raised its AUC to 0.733. The gain over the indicator alone was $+0.038$ (95\% interval $-0.021$ to $+0.110$), so
-an overall improvement was not established.
+Among floods active at minute five through 2025, 597 of 702 excluded events (85\%) persisted beyond minute 65, compared with 877 of 1,205 eligible events (73\%). Thus, incomplete early records disproportionately excluded longer floods.
 
-At non-tidal sensors, where the indicator cannot rank floods, the forest with water readings and the indicator reached an AUC of
-0.663 [0.519, 0.894] on 166 floods. We made this result our main claim and tested it on 2026. The evidence was already
-limited: on the training folds, the same model's AUC at non-tidal sensors was 0.577, from 64 floods.
+Our approximate rainfall screen flagged 760 of 1,593 reviewed events through August 2025 with no recorded rain in the selected hours. Of those 760, 748 were at tidal sensors and 462 met our five-minute rule. This illustrates why requiring rainfall could change the mix of sites represented in a forecasting study.
 
-\subsection{The 2026 test}
-The main claim was not supported. On 684 floods at non-tidal sensors, the model's AUC was 0.498 [0.363, 0.638], no
-better than chance. Our criterion required the lower limit to exceed 0.5. The interval is wide, so the test does not rule out a
-modest effect, but it gives no evidence of one. The Brier score at these sensors was 0.245, against
-0.231 for the indicator alone (difference $+0.014$, 95\% interval $-0.017$ to $+0.048$).
+\subsection{Exploratory validation in 2025}
+Across all 517 events, the tidal indicator achieved an AUC of 0.695, exceeding the early-history logistic model (0.619) and the water-only forest (0.643). The combined forest achieved 0.733, a gain of 0.038 over the indicator (95\% interval $-0.021$ to 0.110). The sensor-history baseline, which also uses the tidal group, reached 0.750 (Table~\ref{tab:results}).
 
-Over all 1,526 floods, the model's AUC was 0.736 and the indicator's was 0.707. The gain was
-$+0.029$, with an interval that again included zero ($-0.015$ to $+0.081$), and the Brier scores were nearly equal
-(0.205 and 0.207). Table~\ref{tab:results} gives both years.
+At non-tidal sensors, the combined forest achieved an AUC of 0.663 [0.519, 0.894] on 166 events. One storm contributed 82 events. Removing it raised the estimate to 0.761 on the remaining 84. Earlier evidence was limited. The forward validation folds in the training period contained only 64 non-tidal events and gave an AUC of 0.577. The choice of uncertainty method also mattered. Resampling storms alone gave a 95\% interval of 0.015 to 0.076 for the pooled gain over the indicator. Allowing for repeated sensors as well widened this interval to include zero. We used the latter approach for the primary test.
 
-Joining floods that restarted within 10~min did not change these conclusions. It changed 12 of the 1,526 outcomes, and the AUC at
-non-tidal sensors became 0.492 [0.357, 0.633]. When the 50 restarts were also removed as separate events, it was 0.502
-[0.365, 0.644] on 650 floods. The gain over the indicator across all sensors was $+0.026$ in both cases, and both intervals
-included zero.
+\subsection{Primary and secondary tests in 2026}
+Among 684 eligible events at non-tidal sensors, 246 persisted. The combined forest's AUC was 0.498 [0.363, 0.638] (Fig.~\ref{fig:auc}). The lower limit fell below 0.5, so the result did not meet the prespecified criterion. The Brier score was 0.245 for the forest and 0.231 for the indicator, a difference of $+0.014$ [$-0.017$, $+0.048$].
+
+Across all 1,526 events, AUC was 0.736 for the forest and 0.707 for the indicator. The paired gain was $+0.029$ [$-0.015$, $+0.081$]. The corresponding Brier scores were 0.205 and 0.207, a paired difference of $-0.002$ [$-0.021$, $+0.016$]. All three secondary intervals included zero.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{forecast_intervals.pdf}
+\caption{Combined forest AUC by sensor type and year. Bars show 95\% intervals from resampling storms and sensors. The dotted line marks chance ranking. Only the 2026 non-tidal result was the primary test.}
+\label{fig:auc}
+\end{figure}
 
 \begin{table*}[t]
-\caption{AUC with 95\% intervals that resample storms and sensors. The indicator is constant within a sensor type, so its AUC there is 0.500 by definition.}
+\caption{AUC with 95\% storm and sensor bootstrap intervals. The indicator is constant within each sensor type. Only the combined forest at non-tidal sites in 2026 was the primary test.}
 \label{tab:results}
 \centering
 \begin{tabular}{llccc}
@@ -40,33 +36,24 @@ Tidal indicator alone & 2025 & 0.695 [0.568, 0.776] & 0.500 & 0.500 \\
  & 2026 & 0.707 [0.607, 0.777] & 0.500 & 0.500 \\[2pt]
 Sensor history & 2025 & 0.750 [0.609, 0.831] & 0.643 [0.441, 0.789] & 0.543 [0.374, 0.636] \\
  & 2026 & 0.733 [0.639, 0.795] & 0.599 [0.473, 0.709] & 0.519 [0.464, 0.572] \\[2pt]
-Pilot, early history & 2025 & 0.619 [0.486, 0.708] & 0.534 [0.381, 0.681] & 0.597 [0.460, 0.813] \\
+Early history (logistic) & 2025 & 0.619 [0.486, 0.708] & 0.534 [0.381, 0.681] & 0.597 [0.460, 0.813] \\
  & 2026 & 0.604 [0.530, 0.658] & 0.559 [0.462, 0.647] & 0.556 [0.460, 0.662] \\[2pt]
 Forest, water only & 2025 & 0.643 [0.531, 0.736] & 0.619 [0.470, 0.759] & 0.514 [0.397, 0.770] \\
  & 2026 & 0.623 [0.547, 0.688] & 0.590 [0.484, 0.686] & 0.575 [0.483, 0.669] \\[2pt]
-Forest, water + indicator & 2025 & 0.733 [0.596, 0.832] & 0.560 [0.388, 0.705] & 0.663 [0.519, 0.894] \\
+Forest with indicator & 2025 & 0.733 [0.596, 0.832] & 0.560 [0.388, 0.705] & 0.663 [0.519, 0.894] \\
  & 2026 & 0.736 [0.633, 0.804] & 0.630 [0.512, 0.745] & 0.498 [0.363, 0.638] \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{What carried over from 2025 to 2026}
-The indicator's AUC was stable, at 0.695 in 2025 and 0.707 in 2026. In 2026, 77\% of floods at tidal sensors
-persisted, compared with 36\% at non-tidal sensors. Most of the ranking ability of the full model was therefore
-available from the sensor's type, before any water was measured.
+\subsection{Exploratory comparisons in 2026}
+Persistence was more frequent at tidal sites (645 of 842 events, 77\%) than at non-tidal sites (246 of 684, 36\%). The sensor-history baseline achieved a pooled AUC of 0.733, close to the combined model's 0.736. At tidal sensors the combined forest reached 0.630 [0.512, 0.745], compared with 0.560 [0.388, 0.705] in 2025. This subgroup comparison was exploratory.
 
-The non-tidal result did not carry over. One storm supplied 82 of the 166 non-tidal floods in 2025, but removing it raised the 2025 AUC
-to 0.761, so that storm does not explain the difference. We did not identify a cause, and we made no change to the model after
-seeing the 2026 results.
+The combined forest achieved an AUC of 0.677 [0.550, 0.789] for 590 events at sensors represented in training and 0.731 [0.568, 0.832] for 936 events at other sensors. These estimates pool sensor types and do not isolate the effect of prior exposure to a site.
 
-At tidal sensors, the model's 2026 AUC was 0.630 [0.512, 0.745]. We did not specify this comparison in advance, and the 2025
-value was 0.560 [0.388, 0.705]. We report it as a question for future data, not as a confirmed finding.
+Merging restarts changed 12 outcomes among the 1,526 eligible events. Keeping all original onsets gave an AUC of 0.492 [0.357, 0.633] at non-tidal sites. Removing the 50 eligible restarts left 1,476 events, including 650 at non-tidal sensors with an AUC of 0.502 [0.365, 0.644]. The pooled AUC gain over the indicator rounded to 0.026 in both checks, with both intervals including zero.
 
-\subsection{Sensitivity analyses on 2025}
-Waiting longer helped. On the 409 floods in 2025 that were eligible at every window, a random forest given only water readings gained $+0.133$ in AUC with
-15~min of readings instead of 5~min (95\% interval $+0.081$ to $+0.198$). The gain at 10~min was $+0.017$
-(95\% interval $-0.040$ to $+0.105$). These floods had all lasted beyond 16~min, so the values do not apply to every flood.
+\subsection{Coverage and window sensitivity in 2025}
+Keeping the 235~s cutoff but reducing the minimum count from three readings to one raised coverage from 517 of 681 active events (76\%) to 570 of 681 (84\%). The AUC at non-tidal sites was 0.663 on 166 events under the original rule and 0.667 on 181 events under the relaxed rule. These estimates describe different samples.
 
-The eligibility rule mattered little. Requiring one reading instead of three raised coverage of active floods in 2025 from 76\% to
-84\%, and the AUC at non-tidal sensors was 0.667 instead of 0.663. We did not repeat
-the window and eligibility analyses on 2026.
+The matched window comparison used 531 training events and 409 validation events, all still active after 963~s. For the water-only forest, AUC rose from 0.566 at the nominal five-minute window to 0.583 at ten minutes and 0.699 at fifteen minutes. Relative to five minutes, the paired gains were $+0.017$ [$-0.040$, $+0.105$] and $+0.133$ [$+0.081$, $+0.198$], respectively. These storm-only intervals do not account for repeated sensors. Later windows also leave less time before minute 65. Neither sensitivity analysis was repeated in 2026.

@@ -1,19 +1,6 @@
 \section{Conclusions}
-We asked whether five minutes of water readings can show that a street flood will persist. For the model that we tested, we found
-no evidence that they can at non-tidal sensors, where the answer would matter most because location gives the least guidance. A
-result that looked promising in 2025 fell to chance level in 2026. Over all sensors, the model ranked floods fairly well, but the
-city's tidal indicator alone did nearly as well, and we could not establish a gain over it.
+In the 2026 test, the selected model could not reliably distinguish persistent floods from shorter ones at non-tidal sensors using the first five minutes of readings. A reader looking only at the pooled AUC of 0.736 could easily miss this result. The tidal indicator alone achieved 0.707, and the paired comparison did not establish an improvement from adding the water measurements.
 
-Two lessons follow. First, a flood-persistence model should be compared with what is known about the location before any water is
-measured. Without that comparison, our overall AUC of 0.736 would have looked like evidence that early readings work. Second, a
-single validation year was not enough. We learned this only because we had fixed the test before opening the 2026 data.
+The primary estimate is imprecise. Its interval includes both chance performance and a potentially useful ranking signal. Only 91 training events came from non-tidal sites. The analysis also conditions on a reviewed event, a usable early profile, and a recorded onset. It covers one city and does not account for the delay between sensing water and receiving data. The historical availability of each tidal designation remains uncertain. These limits preclude treating the model as a validated road-closure tool.
 
-These conclusions have limits. The 2026 interval at non-tidal sensors is wide (0.363 to 0.638), so a modest effect remains
-possible. Only 91 of the 688 training floods came from non-tidal sensors. The results apply to sensors that report at least three
-times in five minutes, in one city. The dates on which the tidal indicator was assigned are unknown. We had also seen summary
-persistence rates for 2026 before reserving it, although no forecast had been scored.
-
-Three questions remain open. Models trained on more non-tidal floods may find a signal that ours could not. The model's 2026 AUC at
-tidal sensors (0.630) was above chance, but we did not plan that comparison, so it needs a test on new data. Finally, in our 2025
-analysis, 15~minutes of readings predicted persistence better than five, which suggests studying how much warning time a city
-should give up for a more reliable forecast.
+A prospective study could record when each measurement and site designation first became available. It could then compare forecasts issued at fixed times on the same streets, recording both the gain in accuracy and the number of events that end while responders wait. The exploratory result at tidal sites also warrants a separate test on new storms.
