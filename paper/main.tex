@@ -1,4 +1,10 @@
 \documentclass[conference]{IEEEtran}
+\usepackage{iftex}
+\ifPDFTeX\else
+  % Tectonic, XeTeX and LuaTeX lack IEEEtran's default Times font and would silently drop bold and italics.
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
 \usepackage{amsmath,booktabs,graphicx,xcolor,cite}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../figures/}}
@@ -15,8 +21,8 @@
 \input{sections/results}
 \input{sections/conclusions}
 \section*{Acknowledgment}
-We thank FloodNet and the City of New York for the street-flood observations and sensor metadata, and NOAA and the Iowa Environmental Mesonet for the environmental records. We used Claude Code and OpenAI Codex to assist with programming, analysis, literature searches, drafting, and editing. The authors are responsible for the methods and interpretation.
-\IEEEtriggeratref{16}
+We thank FloodNet and the City of New York for the street-flood observations and sensor metadata, and NOAA and the Iowa Environmental Mesonet for the environmental records. We used Claude Code (Anthropic) and OpenAI Codex to write and check code for data processing, modeling, and evaluation, to assist with the analysis and literature searches, to produce the figures, and to draft and revise text in every section. The authors are responsible for the content of this paper.
+\IEEEtriggeratref{18}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 \end{document}

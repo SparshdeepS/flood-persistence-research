@@ -1,4 +1,8 @@
-"""Build the camera-ready plot from already archived tables, from the repository root."""
+"""Build the camera-ready plot from already archived tables, from the repository root.
+ReportLab leaves Helvetica unembedded, which IEEE rejects. Embed it afterward:
+gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 -dAutoRotatePages=/None -sOutputFile=out.pdf -c '<< /NeverEmbed [ ] /EmbedAllFonts true >> setdistillerparams' -f figures/forecast_intervals.pdf
+Then replace figures/forecast_intervals.pdf with out.pdf.
+"""
 import json,csv
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor

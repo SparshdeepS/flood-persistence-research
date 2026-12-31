@@ -15,7 +15,7 @@ FIG = b.ROOT / "figures"
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 TIDAL, OTHER, THIRD = "#257de0", "#f47230", "#00b894"
 BLUES = LinearSegmentedColormap.from_list("blues", ["#cce3fd", "#6aabf1", "#257de0", "#1757ac", "#0e3d7e"])
-plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED,
+plt.rcParams.update({"pdf.fonttype": 42, "font.size": 10, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED,
                      "ytick.color": MUTED, "axes.edgecolor": GRID, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.titleweight": "bold", "axes.titlelocation": "left"})
 
